@@ -141,6 +141,14 @@ body::before{opacity:.35}
 .admbar{position:relative;z-index:15;background:var(--red);color:#fff;padding:8px 14px 8px 34px;display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:600;font-size:14px}.admbar[hidden]{display:none}.admbar .btn{background:#fff;color:var(--red);border-color:#fff}
 body.adm-on .top{border-bottom-color:var(--red)}body.adm-on .vc,body.adm-on .part{border-top:3px solid var(--red)}
 [hidden]{display:none!important}
+.rd .box{width:min(1000px,100%);max-height:94vh;padding:0;display:flex;flex-direction:column;overflow:hidden}
+.rdh{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--line);background:#fff}.rdh b{font:700 18px "Bricolage Grotesque",sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rdb{overflow:auto;padding:14px;background:#E9EEF0;flex:1;min-height:200px}
+.rdb img.big{width:100%;height:auto;display:block;background:#fff;border:1px solid var(--line)}
+.rdb iframe{width:100%;height:78vh;border:1px solid var(--line);background:#fff;display:block}
+.rdb pre.tx{margin:0;background:#fff;padding:16px;border:1px solid var(--line);white-space:pre-wrap;word-break:break-word;font:14px/1.6 ui-monospace,Consolas,monospace;color:var(--ink)}
+.rdb table{width:100%;border-collapse:collapse;background:#fff;font-size:14px}.rdb td,.rdb th{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}.rdb th{background:var(--paper)}
+.rdb .tw{overflow:auto;border:1px solid var(--line)}.rdn{font-size:13px;color:var(--soft);margin:8px 0 0}
 /* pagini PDF desenate la cerere */
 .pw{width:100%;max-width:980px;background:#fff;border:1px solid var(--line);box-shadow:0 2px 10px rgba(0,0,0,.12)}
 .pw canvas{display:block;width:100%;height:auto;max-width:none;border:0;box-shadow:none}
@@ -188,6 +196,7 @@ body.adm-on .top{border-bottom-color:var(--red)}body.adm-on .vc,body.adm-on .par
   <div class="bar" style="justify-content:flex-end"><button class="btn o" id="mcx">Renunță</button><button class="btn" id="msv">Salvează</button></div>
 </div></div>
 
+<div class="modal rd" id="rd" hidden><div class="box"><div class="rdh"><b id="rdt"></b><span class="bar"><button class="btn s o" id="rdd">Descarcă</button><button class="btn s o" id="rdx">Închide</button></span></div><div class="rdb" id="rdb"></div></div></div>
 <div class="modal" id="pl" hidden><div class="box vbox"><div class="top2"><b id="plt"></b><button class="btn o s" id="plx">Închide</button></div><div class="fr" id="plf"></div></div></div>
 <div class="modal pal" id="pal" hidden><div class="box"><input id="pq" placeholder="Caută un an, o clasă, o etapă sau o lecție" autocomplete="off"><ul id="pu"></ul></div></div>
 
@@ -268,10 +277,10 @@ function card(e){const{ps,h}=stat(e);return `<div class="ex" tabindex="0" role="
  <div class="chips"><span class="${h("subiect")?"ok":""}">Subiect</span><span class="${h("barem")?"ok":""}">Barem</span><span class="${h("rezolvare")?"ok":""}">Rezolvare</span><span class="${h("resurse")?"ok":""}">Resurse</span></div></div>`}
 function bindCards(){document.querySelectorAll(".ex[data-id]").forEach(c=>{c.onclick=()=>openExam(c.dataset.id);c.onkeydown=e=>{if(e.key==="Enter")openExam(c.dataset.id)}})}
 function vcard(v){const m=media(v),del=isAdm();
- const th=m?`<div class="th" data-play="${esc(v.id)}">${m.thumb?`<img src="${esc(m.thumb)}" alt="" loading="lazy">`:m.k==="vid"?`<video src="${esc(m.src)}#t=0.5" preload="metadata" muted></video>`:""}<span class="play"></span></div>`
-  :`<div class="th"><span class="doc">${esc((v.fileName||"Fișier").split(".").pop().toUpperCase())}</span></div>`;
+ const isDoc=!m||(m.k==="fr"&&/\.pdf(\?|$)/i.test(m.src)),can=m||v.fileUrl,th=!isDoc?`<div class="th" data-play="${esc(v.id)}">${m.thumb?`<img src="${esc(m.thumb)}" alt="" loading="lazy">`:m.k==="vid"?`<video src="${esc(m.src)}#t=0.5" preload="metadata" muted></video>`:""}<span class="play"></span></div>`
+  :`<div class="th" ${can?`data-play="${esc(v.id)}" style="cursor:pointer"`:""}><span class="doc">${esc(v.fileName?v.fileName.split(".").pop().toUpperCase():m?"PDF":"LINK")}</span></div>`;
  return `<article class="vc">${th}<div class="vb"><span class="tag">${esc(v.app||"TIC")}${v.grade?", clasa "+esc(v.grade):""}</span><h3>${esc(v.title)}</h3>${v.note?`<p>${esc(v.note)}</p>`:""}
- <div class="bar" style="margin-top:auto;padding-top:8px">${m?`<button class="btn s" data-play="${esc(v.id)}">Deschide</button>`:""}${v.fileUrl?`<a class="btn s o" href="${esc(v.fileUrl)}" target="_blank" rel="noopener">Descarcă</a>`:""}${v.url&&!m?`<a class="btn s o" href="${esc(v.url)}" target="_blank" rel="noopener">Deschide linkul</a>`:""}${del?`<button class="btn s o" data-edit="${esc(v.id)}">Editează</button><button class="btn s o" data-del="${esc(v.id)}">Șterge</button>`:""}</div></div></article>`}
+ <div class="bar" style="margin-top:auto;padding-top:8px">${can?`<button class="btn s" data-play="${esc(v.id)}">Deschide</button>`:""}${v.fileUrl?`<a class="btn s o" href="${esc(v.fileUrl)}" target="_blank" rel="noopener">Descarcă</a>`:""}${v.url&&!m?`<a class="btn s o" href="${esc(v.url)}" target="_blank" rel="noopener">Deschide linkul</a>`:""}${del?`<button class="btn s o" data-edit="${esc(v.id)}">Editează</button><button class="btn s o" data-del="${esc(v.id)}">Șterge</button>`:""}</div></div></article>`}
 function bindVideo(){document.querySelectorAll("[data-play]").forEach(b=>b.onclick=()=>play(b.dataset.play));document.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>delMat(b.dataset.del));document.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>openMat(materials.find(x=>x.id===b.dataset.edit)))}
 
 function home(){
@@ -312,7 +321,7 @@ function matView(){
   <div class="vgrid">${list.length?list.map(vcard).join(""):'<div class="empty"><b>Nimic aici încă</b>Încarcă un fișier sau lipește un link.</div>'}</div>`;
  $("#openMat").onclick=()=>openMat();document.querySelectorAll("[data-app]").forEach(t=>t.onclick=()=>{mosApp=t.dataset.app;matView()});bindVideo()}
 
-function play(id){const v=materials.find(x=>x.id===id),m=v&&media(v);if(!m)return;$("#plt").textContent=v.title;
+function play(id){const v=materials.find(x=>x.id===id),m=v&&media(v);if(!v)return;if(!m||m.k==="img"||(m.k==="fr"&&/\.pdf(\?|$)/i.test(m.src))){if(v.fileUrl||m)openReader(v);else if(v.url)window.open(v.url,"_blank");return}$("#plt").textContent=v.title;
  $("#plf").innerHTML=m.k==="vid"?`<video src="${esc(m.src)}" controls autoplay playsinline></video>`:m.k==="img"?`<img src="${esc(m.src)}" alt="">`:m.k==="aud"?`<audio src="${esc(m.src)}" controls autoplay></audio>`:`<iframe src="${esc(m.src)}" allow="autoplay;fullscreen" allowfullscreen></iframe>`;$("#pl").hidden=false}
 const closePl=()=>{$("#pl").hidden=true;$("#plf").innerHTML=""};$("#plx").onclick=closePl;$("#pl").onclick=e=>{if(e.target===$("#pl"))closePl()};
 
@@ -362,14 +371,15 @@ function showExam(){const e=cur,P=[...curParts].sort((a,b)=>ORD.indexOf(a.type)-
   <div class="eh"><h1>${esc(eTitle(e))}, ${esc(e.year||"")}</h1><div class="bar"><button class="btn" id="zip">Descarcă tot (ZIP)</button><button class="btn o" id="add">Încarcă</button></div></div>
   <div class="cov"><span>Subiect: <b class="${has("subiect")?"ok":"no"}">${has("subiect")?"da":"lipsă"}</b></span><span>Barem: <b class="${has("barem")?"ok":"no"}">${has("barem")?"da":"lipsă"}</b></span>
   <span>Rezolvări: <b class="${full||sol.length?"ok":"no"}">${full?"complete":sol.length?"ex. "+sol.join(", "):"lipsă"}</b></span><span>Resurse: <b class="${res.length?"ok":"no"}">${res.length?res.length+(res.length===1?" fișier":" fișiere"):"lipsă"}</b></span>${names.length?`<span>Credite: <b class="ok">${names.map(esc).join(", ")}</b></span>`:""}</div>
-  <div class="res-box"><div><b>Resurse</b><div style="font-size:14px">${res.length?"":"Nimic încărcat."}</div></div><div class="bar">${res.map(r=>`<a class="btn s o" href="${esc(r.orig_url)}" target="_blank" rel="noopener">${esc(r.orig_name||"resurse.zip")}</a>${isAdm()?`<button class="btn s o" data-ep="${r.id}">Editează</button><button class="btn s o" data-rr="${r.id}">Șterge</button>`:""}`).join("")}</div></div>
+  <div class="res-box"><div><b>Resurse</b><div style="font-size:14px">${res.length?"":"Nimic încărcat."}</div></div><div class="bar">${res.map(r=>`<button class="btn s" data-rv="${r.id}">Deschide</button><a class="btn s o" href="${esc(r.orig_url)}" target="_blank" rel="noopener">${esc(r.orig_name||"resurse.zip")}</a>${isAdm()?`<button class="btn s o" data-ep="${r.id}">Editează</button><button class="btn s o" data-rr="${r.id}">Șterge</button>`:""}`).join("")}</div></div>
   <div id="msg"></div>${docs.length?["subiect","barem","rezolvare","materiale"].map(t=>{const L=docs.filter(p=>p.type===t);return L.length?`<div class="sec">${T[t]}</div>`+L.map(partHtml).join(""):""}).join(""):'<div class="empty"><b>Niciun PDF încă</b>Apasă „Încarcă” ca să adaugi subiectul.</div>'}`;
  $("#bk").onclick=()=>{cur=null;rvTok++;render()};$("#add").onclick=()=>openM(e);$("#zip").onclick=()=>zip(e,P);
  document.querySelectorAll("[data-rr]").forEach(b=>b.onclick=()=>delPart(P.find(p=>p.id===b.dataset.rr)));
  document.querySelectorAll("[data-ep]").forEach(b=>b.onclick=()=>openEditPart(P.find(p=>p.id===b.dataset.ep)));
+ document.querySelectorAll("[data-rv]").forEach(b=>b.onclick=()=>{const r=P.find(p=>p.id===b.dataset.rv);if(r)openReader({fileUrl:r.orig_url,fileName:r.orig_name,title:r.title||r.orig_name})});
  P.forEach(p=>{const d=document.getElementById("d"+p.id);if(d)d.onclick=()=>dl(p);const r=document.getElementById("r"+p.id);if(r)r.onclick=()=>delPart(p);if(!isRes(p.type)&&p.orig_url&&isPdf(p))renderPdf(p,tok)})}
 function partHtml(p){const im=p.page_urls||[],hp=Boolean(p.orig_url),fp=hp&&!isPdf(p);return `<div class="part"><div class="ph"><span><b>${p.ex?"Exercițiul "+esc(p.ex)+": ":""}${esc(p.title||T[p.type])}</b>${p.credits?`<br><small style="color:var(--soft)">${p.type==="rezolvare"?"Rezolvat de":"Credite"}: ${esc(p.credits)}</small>`:""}</span><span class="bar">${hp?`<button class="btn s o" id="d${p.id}">Descarcă</button>`:""}${isAdm()?`<button class="btn o s" data-ep="${p.id}">Editează</button><button class="btn o s" id="r${p.id}">Șterge</button>`:""}</span></div>
- <div class="pg"><div class="pg-stage" id="stg${p.id}">${fp?`<a class="btn" href="${esc(p.orig_url)}" target="_blank" rel="noopener">Descarcă ${esc(p.orig_name||"fișier")}</a>`:hp?"":im.length?im.map((u,i)=>`<img loading="lazy" alt="Pagina ${i+1}" src="${esc(u)}">`).join(""):clean(p.html||"<p>Fără pagini afișabile.</p>")}</div></div></div>`}
+ <div class="pg"><div class="pg-stage" id="stg${p.id}">${fp?`<button class="btn" data-rv="${p.id}">Deschide</button> <a class="btn o" href="${esc(p.orig_url)}" target="_blank" rel="noopener">Descarcă ${esc(p.orig_name||"fișier")}</a>`:hp?"":im.length?im.map((u,i)=>`<img loading="lazy" alt="Pagina ${i+1}" src="${esc(u)}">`).join(""):clean(p.html||"<p>Fără pagini afișabile.</p>")}</div></div></div>`}
 async function dl(p){try{const b=await(await fetch(p.orig_url)).blob(),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=p.orig_name||"fisier";a.click()}catch(e){window.open(p.orig_url,"_blank")}}
 async function delPart(p){if(!isAdm()||!p)return;try{await rest("rpc/admin_delete_part",{method:"POST",body:JSON.stringify({p_id:p.id,pw:$("#pw").value})});await rmPaths([pathOf(p.orig_url),...(p.page_urls||[]).map(pathOf)]);await loadAll();cur?await openExam(cur.id):render()}catch(err){$("#msg").innerHTML=`<div class="msg e">${esc(/parol/i.test(err.message)?"Parolă greșită.":err.message)}</div>`}}
 
@@ -437,17 +447,37 @@ $("#sv").onclick=async()=>{if(editPart)return saveEditPart();if(!pend)return;con
   await loadAll();M.hidden=true;cur=exams.find(x=>x.id===exam_id)||null;cur?await openExam(cur.id):render()}
  catch(e){$("#st").innerHTML=`<div class="msg e">${esc(e.message)}</div>`}b.disabled=false;b.textContent="Salvează"};
 
+/* Cititor: deschide frumos orice tip de material (PDF, imagine, Word/Excel/PowerPoint, text, CSV, ZIP). */
+const TXT=/^(txt|csv|tsv|md|json|py|cpp|c|h|pas|sql|html?|css|js|bas|vba|vb|cs|java|xml|log|ini)$/,OFF=/^(docx?|xlsx?|xlsm|pptx?|odt|ods|odp)$/;
+function csvRows(t,d){const rows=[];let r=[],c="",q=false;for(let i=0;i<t.length&&rows.length<400;i++){const ch=t[i];if(q){if(ch==='"'){if(t[i+1]==='"'){c+='"';i++}else q=false}else c+=ch}else if(ch==='"')q=true;else if(ch===d){r.push(c);c=""}else if(ch==="\n"){r.push(c.replace(/\r$/,""));rows.push(r);r=[];c=""}else c+=ch}if(c||r.length){r.push(c);rows.push(r)}return rows}
+async function zipList(url,b){const z=await JSZip.loadAsync(await(await fetch(url)).arrayBuffer()),es=Object.values(z.files).filter(f=>!f.dir),prev=/\.(png|jpe?g|gif|webp|txt|csv|md|json|py|cpp|c|h|pas|sql|html?|css|js|bas|vba|xml)$/i;
+ b.innerHTML=`<div class="tw"><table><thead><tr><th>Fișier din arhivă</th><th>Mărime</th><th></th></tr></thead><tbody>${es.map((f,i)=>{let n="";try{n=Math.max(1,Math.round(f._data.uncompressedSize/1024))+" KB"}catch(e){}return `<tr><td>${esc(f.name)}</td><td>${n}</td><td>${prev.test(f.name)?`<button class="btn s o" data-zi="${i}">Vezi</button>`:""}</td></tr>`}).join("")}</tbody></table></div><div id="zp" style="margin-top:12px"></div>`;
+ b.querySelectorAll("[data-zi]").forEach(x=>x.onclick=async()=>{const f=es[+x.dataset.zi],zp=$("#zp");if(/\.(png|jpe?g|gif|webp)$/i.test(f.name))zp.innerHTML=`<img class="big" alt="" src="${URL.createObjectURL(await f.async("blob"))}">`;else zp.innerHTML=`<pre class="tx">${esc((await f.async("string")).slice(0,200000))}</pre>`;zp.scrollIntoView({behavior:"smooth"})})}
+async function openReader(v){const m=media(v),url=v.fileUrl||(m&&m.src)||v.url||"",name=v.fileName||decodeURIComponent((url.split("?")[0].split("/").pop())||"fisier"),ext=(name.split(".").pop()||"").toLowerCase(),b=$("#rdb");
+ $("#rdt").textContent=v.title||name;$("#rdd").onclick=()=>dl({orig_url:url,orig_name:name});$("#rd").hidden=false;b.scrollTop=0;b.innerHTML='<div class="msg">Se încarcă…</div>';
+ try{
+  if(ext==="pdf"){b.innerHTML='<div class="pg-stage" id="stgmv"></div>';await renderPdf({id:"mv",orig_url:url,page_urls:[]},rvTok)}
+  else if(/^(png|jpe?g|gif|webp|svg|avif|bmp)$/.test(ext))b.innerHTML=`<img class="big" src="${esc(url)}" alt="${esc(name)}">`;
+  else if(OFF.test(ext))b.innerHTML=`<iframe src="https://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(url)}" allowfullscreen></iframe><p class="rdn">Documentul se afișează printr-un vizualizator extern. Dacă nu apare, folosește „Descarcă”.</p>`;
+  else if(TXT.test(ext)){const t=await(await fetch(url)).text();
+   if(ext==="csv"||ext==="tsv"){const rows=csvRows(t,ext==="tsv"?"\t":((t.split("\n")[0].match(/;/g)||[]).length>(t.split("\n")[0].match(/,/g)||[]).length?";":","));b.innerHTML=`<div class="tw"><table><tbody>${rows.map((r,i)=>`<tr>${r.map(c=>i?`<td>${esc(c)}</td>`:`<th>${esc(c)}</th>`).join("")}</tr>`).join("")}</tbody></table></div>${rows.length>=400?'<p class="rdn">Se afișează primele 400 de rânduri.</p>':""}`}
+   else b.innerHTML=`<pre class="tx">${esc(t.slice(0,300000))}</pre>${t.length>300000?'<p class="rdn">Fișier lung: se afișează doar începutul. Descarcă-l pentru tot textul.</p>':""}`}
+  else if(ext==="zip")await zipList(url,b);
+  else b.innerHTML=`<div class="msg">Fișierele .${esc(ext)} nu se pot afișa în browser. Folosește „Descarcă”.</div>`}
+ catch(e){b.innerHTML=`<div class="msg e">Nu am putut deschide fișierul: ${esc(e.message)}. Folosește „Descarcă”.</div>`}}
+const closeRd=()=>{$("#rd").hidden=true;$("#rdb").innerHTML=""};$("#rdx").onclick=closeRd;$("#rd").onclick=e=>{if(e.target===$("#rd"))closeRd()};
+
 /* Căutare rapidă (Ctrl+K) */
 let pi=0,pr=[];const PAL=$("#pal");
 function palItems(q){const n=norm(q),a=exams.filter(e=>!n||norm(eTitle(e)+" "+e.year).includes(n)).slice(0,6).map(e=>({t:`${e.year||"–"}, ${eTitle(e)}`,s:"Ediție",go:()=>openExam(e.id)}));
- const b=materials.filter(v=>!n||norm(v.title+" "+v.app).includes(n)).slice(0,5).map(v=>({t:v.title,s:"Lecție, "+v.app,go:()=>{mosApp=v.app;view="mat";cur=null;render();const m=media(v);if(m)play(v.id)}}));return[...a,...b]}
+ const b=materials.filter(v=>!n||norm(v.title+" "+v.app).includes(n)).slice(0,5).map(v=>({t:v.title,s:"Lecție, "+v.app,go:()=>{mosApp=v.app;view="mat";cur=null;render();if(media(v)||v.fileUrl)play(v.id)}}));return[...a,...b]}
 function palDraw(){pr=palItems($("#pq").value);pi=Math.min(pi,Math.max(0,pr.length-1));$("#pu").innerHTML=pr.length?pr.map((x,i)=>`<li class="${i===pi?"on":""}" data-i="${i}"><span>${esc(x.t)}</span><small>${esc(x.s)}</small></li>`).join(""):'<li><small>Nimic găsit. Încearcă un an sau o clasă.</small></li>';
  document.querySelectorAll("#pu li[data-i]").forEach(l=>l.onclick=()=>palGo(+l.dataset.i))}
 function palGo(i){const x=pr[i];if(!x)return;PAL.hidden=true;x.go()}
 function palOpen(){PAL.hidden=false;$("#pq").value="";pi=0;palDraw();$("#pq").focus()}
 $("#kb").onclick=palOpen;$("#pq").oninput=()=>{pi=0;palDraw()};PAL.onclick=e=>{if(e.target===PAL)PAL.hidden=true};
 addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();palOpen()}
- if(e.key==="Escape"){PAL.hidden=true;M.hidden=true;$("#mm").hidden=true;closePl()}
+ if(e.key==="Escape"){PAL.hidden=true;M.hidden=true;$("#mm").hidden=true;$("#rd").hidden=true;closePl()}
  if(!PAL.hidden){if(e.key==="ArrowDown"){e.preventDefault();pi=Math.min(pr.length-1,pi+1);palDraw()}if(e.key==="ArrowUp"){e.preventDefault();pi=Math.max(0,pi-1);palDraw()}if(e.key==="Enter")palGo(pi)}});
 
 document.querySelectorAll(".nav button").forEach(b=>b.onclick=()=>{cur=null;rvTok++;view=b.dataset.v;render()});
