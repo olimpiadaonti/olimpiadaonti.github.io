@@ -103,12 +103,6 @@ button,input,select{font:inherit;color:inherit}
 .idx-row .desc{color:var(--ink2);font-size:14px}
 .idx-row .cnt{font:500 12px "IBM Plex Mono",monospace;color:var(--ink2);white-space:nowrap}
 
-.note-strip{
-  display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:center;
-  padding:14px 18px;background:var(--blue-wash);border:1px solid var(--rule2);border-left:4px solid var(--blue-deep);border-radius:4px;
-}
-.note-strip p{margin:0;font-size:14px;color:var(--ink)}
-
 /* Filtre & listă ediții */
 .filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
 input,select{padding:8px 11px;background:#fff;border:1px solid var(--rule2);border-radius:4px;font-size:14px}
@@ -355,10 +349,6 @@ function home(){
   <div class="idx-head"><h2>Secțiuni</h2><span>click pentru filtrare</span></div>
   <div class="idx">
     ${Q.map(([c,k,l,d])=>`<div class="idx-row" data-t="${k}"><span class="code">${c}</span><strong>${l}</strong><span class="desc">${d}</span><span class="cnt">${k==="materiale"?videos.length+" clipuri":n(k)+" fișiere"}</span></div>`).join("")}
-  </div>
-  <div class="note-strip">
-    <p>Poți atașa <b>resurse.zip</b> direct pe ediție sau rezolvarea unui singur exercițiu.</p>
-    <a class="btn s o" data-go="edu">Teorie &amp; Video →</a>
   </div>`;
  document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{view=b.dataset.go;render()});
  document.querySelectorAll(".idx-row").forEach(r=>r.onclick=()=>{if(r.dataset.t==="materiale"){view="edu"}else{F.t=r.dataset.t;view="arh"}render()});
@@ -429,7 +419,7 @@ function edu(){
           ${v.note?`<p>${esc(v.note)}</p>`:""}
           <div class="vid-act">
             <a class="btn s o" href="${esc(v.url)}" target="_blank" rel="noopener">Sursă</a>
-            <button class="btn s o" onclick="delVid('${esc(v.id)}')" ${$("#pw").value?"":"hidden"}>Șterge</button>
+            <button class="btn s o" onclick="delVid('${esc(v.id)}')">Șterge</button>
           </div>
         </div>
       </article>`;
@@ -438,7 +428,7 @@ function edu(){
  $("#openVid").onclick=()=>$("#vm").hidden=false;
 }
 
-window.delVid=function(id){if(!$("#pw").value)return;videos=videos.filter(v=>v.id!==id);saveVideos();edu()};
+window.delVid=function(id){videos=videos.filter(v=>v.id!==id);saveVideos();edu()};
 $("#vcx").onclick=()=>$("#vm").hidden=true;
 $("#vm").onclick=e=>{if(e.target===$("#vm"))$("#vm").hidden=true};
 $("#vsv").onclick=()=>{
@@ -504,7 +494,7 @@ function showExam(){
     <div class="bar">
       <button class="btn" id="zip">Descarcă ZIP</button>
       <button class="btn o" id="add">Adaugă completare</button>
-      <button class="btn o s" id="dx" ${$("#pw").value?"":"hidden"}>Șterge ediția</button>
+      <button class="btn o s" id="dx">Șterge ediția</button>
     </div>
   </div>
   <div class="cov">
@@ -543,7 +533,7 @@ function partHtml(p){
   <div class="ph"><b>${p.ex?"Ex. "+esc(p.ex)+" · ":""}${esc(p.title||T[p.type])}</b>
     <span class="bar">
       ${hasPdf?`<button class="btn s" id="d${p.id}">PDF original</button>`:""}
-      <button class="btn o s" id="r${p.id}" ${$("#pw").value?"":"hidden"}>Șterge</button>
+      <button class="btn o s" id="r${p.id}">Șterge</button>
     </span>
   </div>
   <div class="pg">
@@ -556,26 +546,24 @@ function partHtml(p){
 }
 
 async function admDeletePart(p){
-  const pw=$("#pw").value;if(!pw)return;
   try{
     const paths=[storagePathFromUrl(p.orig_url),...(p.page_urls||[]).map(storagePathFromUrl)].filter(Boolean);
     if(paths.length)await removeStoragePaths(paths);
-    await rest("rpc/admin_delete_part",{method:"POST",body:JSON.stringify({p_id:p.id,pw})});
+    await rest("rpc/admin_delete_part",{method:"POST",body:JSON.stringify({p_id:p.id})});
     await loadAll();
     if(cur)await open(cur.id);
     else render();
-  }catch(err){$("#msg").innerHTML=`<div class="msg e">${esc(/parol/i.test(err.message)?"Parolă greșită.":err.message)}</div>`}
+  }catch(err){$("#msg").innerHTML=`<div class="msg e">${esc(err.message)}</div>`}
 }
+
 async function admDeleteExam(e,P){
-  const pw=$("#pw").value;if(!pw)return;
   try{
     const allPaths=(P||[]).flatMap(p=>[storagePathFromUrl(p.orig_url),...(p.page_urls||[]).map(storagePathFromUrl)]).filter(Boolean);
     if(allPaths.length)await removeStoragePaths(allPaths);
-    await rest("rpc/admin_delete_exam",{method:"POST",body:JSON.stringify({p_id:e.id,pw})});
+    await rest("rpc/admin_delete_exam",{method:"POST",body:JSON.stringify({p_id:e.id})});
     cur=null;await loadAll();render();
-  }catch(err){$("#msg").innerHTML=`<div class="msg e">${esc(/parol/i.test(err.message)?"Parolă greșită.":err.message)}</div>`}
+  }catch(err){$("#msg").innerHTML=`<div class="msg e">${esc(err.message)}</div>`}
 }
-$("#pw").oninput=()=>render();
 
 async function zip(e,P){const b=$("#zip");b.disabled=true;b.textContent="Pregătesc…";
  try{const z=new JSZip();
