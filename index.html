@@ -152,6 +152,12 @@ body.adm-on .top{border-bottom-color:var(--red)}body.adm-on .vc,body.adm-on .par
 /* pagini PDF desenate la cerere */
 .pw{width:100%;max-width:980px;background:#fff;border:1px solid var(--line);box-shadow:0 2px 10px rgba(0,0,0,.12)}
 .pw canvas{display:block;width:100%;height:auto;max-width:none;border:0;box-shadow:none}
+/* butoane pe exerciții (Subiect / Barem / Rezolvare) */
+.exs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.exb{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;background:#fff;border:1px solid var(--line);border-radius:4px;font-weight:600;cursor:pointer;text-align:left;max-width:100%}
+.exb:hover{border-color:var(--pen)}
+.exb.on{background:var(--pen);color:#fff;border-color:var(--pen)}
+.exb::after{content:"▾";font-size:12px}.exb.on::after{content:"▴"}
 </style>
 </head>
 <body>
@@ -171,7 +177,7 @@ body.adm-on .top{border-bottom-color:var(--red)}body.adm-on .vc,body.adm-on .par
   <div class="drop" id="dz">Alege sau trage un fișier<input type="file" id="fi" hidden></div>
   <div id="st"></div><div class="prog" id="pr" hidden><i></i></div>
   <div id="fm" hidden><div class="g">
-    <label class="f">Titlu<input id="ti"></label>
+    <label class="f">Titlu (numele exercițiului apare pe buton)<input id="ti"></label>
     <label>Tip<select id="ty"><option value="subiect">Subiect</option><option value="barem">Barem</option><option value="rezolvare">Rezolvare</option><option value="resurse">Resurse</option></select></label>
     <label>Exercițiu (gol = tot fișierul)<input id="ex" inputmode="numeric" placeholder="ex: 2"></label>
     <label class="f">Credite: cine a rezolvat (opțional)<input id="cr" maxlength="250" placeholder="Ex: Ion Popescu, Maria Ionescu"></label>
@@ -365,22 +371,31 @@ async function renderPdf(part,tok){const stg=document.getElementById("stg"+part.
  catch(e){const im=part.page_urls||[];stg.innerHTML=im.length?im.map((u,i)=>`<img loading="lazy" alt="Pagina ${i+1}" src="${esc(u)}">`).join(""):`<div class="msg e">Nu am putut afișa PDF-ul: ${esc(e.message)}. Folosește „Descarcă”.</div>`}}
 
 const isPdf=p=>/\.pdf$/i.test(p.orig_name||p.orig_url||"");
+/* Eticheta butonului: „Ex 2: nume” (numele apare doar dacă a fost completat un titlu propriu). */
+function exLabel(p,e){const t=String(p.title||"").trim(),generic=!t||t===eTitle(e)||t===T[p.type]||t===T[p.type]+", "+eTitle(e);
+ if(p.ex)return "Ex "+p.ex+(generic?"":": "+t);return generic?(T[p.type]||"Document"):t}
 function showExam(){const e=cur,P=[...curParts].sort((a,b)=>ORD.indexOf(a.type)-ORD.indexOf(b.type)||(+a.ex||0)-(+b.ex||0));rvTok++;const tok=rvTok;
  const res=P.filter(p=>isRes(p.type)&&p.orig_url),docs=P.filter(p=>!isRes(p.type)),sol=[...new Set(P.filter(p=>p.type==="rezolvare"&&p.ex).map(p=>+p.ex))].sort((a,b)=>a-b),full=P.some(p=>p.type==="rezolvare"&&!p.ex),has=t=>P.some(p=>p.type===t),names=[...new Set(P.flatMap(p=>String(p.credits||"").split(/[,;]+/).map(x=>x.trim()).filter(Boolean)))];
+ const cats=["subiect","barem","rezolvare","materiale"].map(t=>{const L=docs.filter(p=>p.type===t);return L.length?`<div class="sec">${T[t]}</div><div class="exs">${L.map(p=>`<button class="exb" type="button" data-tg="${esc(p.id)}" aria-expanded="false" aria-controls="pt${esc(p.id)}">${esc(exLabel(p,e))}</button>`).join("")}</div>${L.map(partHtml).join("")}`:""}).join("");
  $("#app").innerHTML=`<div class="crumb"><a id="bk">Ediții</a> / ${esc(e.year||"")}</div>
   <div class="eh"><h1>${esc(eTitle(e))}, ${esc(e.year||"")}</h1><div class="bar"><button class="btn" id="zip">Descarcă tot (ZIP)</button><button class="btn o" id="add">Încarcă</button></div></div>
   <div class="cov"><span>Subiect: <b class="${has("subiect")?"ok":"no"}">${has("subiect")?"da":"lipsă"}</b></span><span>Barem: <b class="${has("barem")?"ok":"no"}">${has("barem")?"da":"lipsă"}</b></span>
   <span>Rezolvări: <b class="${full||sol.length?"ok":"no"}">${full?"complete":sol.length?"ex. "+sol.join(", "):"lipsă"}</b></span><span>Resurse: <b class="${res.length?"ok":"no"}">${res.length?res.length+(res.length===1?" fișier":" fișiere"):"lipsă"}</b></span>${names.length?`<span>Credite: <b class="ok">${names.map(esc).join(", ")}</b></span>`:""}</div>
-  <div class="res-box"><div><b>Resurse</b><div style="font-size:14px">${res.length?"":"Nimic încărcat."}</div></div><div class="bar">${res.map(r=>`<button class="btn s" data-rv="${r.id}">Deschide</button><a class="btn s o" href="${esc(r.orig_url)}" target="_blank" rel="noopener">${esc(r.orig_name||"resurse.zip")}</a>${isAdm()?`<button class="btn s o" data-ep="${r.id}">Editează</button><button class="btn s o" data-rr="${r.id}">Șterge</button>`:""}`).join("")}</div></div>
-  <div id="msg"></div>${docs.length?["subiect","barem","rezolvare","materiale"].map(t=>{const L=docs.filter(p=>p.type===t);return L.length?`<div class="sec">${T[t]}</div>`+L.map(partHtml).join(""):""}).join(""):'<div class="empty"><b>Niciun PDF încă</b>Apasă „Încarcă” ca să adaugi subiectul.</div>'}`;
+  <div class="res-box"><div><b>Resurse</b><div style="font-size:14px">${res.length?"":"Nimic încărcat."}</div></div><div class="bar">${res.map((r,i)=>`<button class="btn s" type="button" data-dr="${esc(r.id)}">Descarcă resursele${res.length>1?" "+(i+1):""}</button>${isAdm()?`<button class="btn s o" data-ep="${esc(r.id)}">Editează</button><button class="btn s o" data-rr="${esc(r.id)}">Șterge</button>`:""}`).join("")}</div></div>
+  <div id="msg"></div>${docs.length?cats:'<div class="empty"><b>Niciun PDF încă</b>Apasă „Încarcă” ca să adaugi subiectul.</div>'}`;
  $("#bk").onclick=()=>{cur=null;rvTok++;render()};$("#add").onclick=()=>openM(e);$("#zip").onclick=()=>zip(e,P);
+ document.querySelectorAll("[data-dr]").forEach(b=>b.onclick=()=>{const r=P.find(p=>p.id===b.dataset.dr);if(r)dl(r)});
  document.querySelectorAll("[data-rr]").forEach(b=>b.onclick=()=>delPart(P.find(p=>p.id===b.dataset.rr)));
  document.querySelectorAll("[data-ep]").forEach(b=>b.onclick=()=>openEditPart(P.find(p=>p.id===b.dataset.ep)));
  document.querySelectorAll("[data-rv]").forEach(b=>b.onclick=()=>{const r=P.find(p=>p.id===b.dataset.rv);if(r)openReader({fileUrl:r.orig_url,fileName:r.orig_name,title:r.title||r.orig_name})});
- P.forEach(p=>{const d=document.getElementById("d"+p.id);if(d)d.onclick=()=>dl(p);const r=document.getElementById("r"+p.id);if(r)r.onclick=()=>delPart(p);if(!isRes(p.type)&&p.orig_url&&isPdf(p))renderPdf(p,tok)})}
-function partHtml(p){const im=p.page_urls||[],hp=Boolean(p.orig_url),fp=hp&&!isPdf(p);return `<div class="part"><div class="ph"><span><b>${p.ex?"Exercițiul "+esc(p.ex)+": ":""}${esc(p.title||T[p.type])}</b>${p.credits?`<br><small style="color:var(--soft)">${p.type==="rezolvare"?"Rezolvat de":"Credite"}: ${esc(p.credits)}</small>`:""}</span><span class="bar">${hp?`<button class="btn s o" id="d${p.id}">Descarcă</button>`:""}${isAdm()?`<button class="btn o s" data-ep="${p.id}">Editează</button><button class="btn o s" id="r${p.id}">Șterge</button>`:""}</span></div>
- <div class="pg"><div class="pg-stage" id="stg${p.id}">${fp?`<button class="btn" data-rv="${p.id}">Deschide</button> <a class="btn o" href="${esc(p.orig_url)}" target="_blank" rel="noopener">Descarcă ${esc(p.orig_name||"fișier")}</a>`:hp?"":im.length?im.map((u,i)=>`<img loading="lazy" alt="Pagina ${i+1}" src="${esc(u)}">`).join(""):clean(p.html||"<p>Fără pagini afișabile.</p>")}</div></div></div>`}
-async function dl(p){try{const b=await(await fetch(p.orig_url)).blob(),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=p.orig_name||"fisier";a.click()}catch(e){window.open(p.orig_url,"_blank")}}
+ /* Buton pe exercițiu: deschide documentul dedesubt; a doua apăsare îl retrage. */
+ document.querySelectorAll("[data-tg]").forEach(b=>b.onclick=()=>{const p=P.find(x=>x.id===b.dataset.tg),box=p&&document.getElementById("pt"+p.id);if(!box)return;
+  const open=box.hidden;box.hidden=!open;b.classList.toggle("on",open);b.setAttribute("aria-expanded",String(open));
+  if(open){if(p.orig_url&&isPdf(p)&&!box.dataset.r){box.dataset.r="1";renderPdf(p,tok)}box.scrollIntoView({behavior:"smooth",block:"nearest"})}});
+ P.forEach(p=>{const d=document.getElementById("d"+p.id);if(d)d.onclick=()=>dl(p);const r=document.getElementById("r"+p.id);if(r)r.onclick=()=>delPart(p)})}
+function partHtml(p){const im=p.page_urls||[],hp=Boolean(p.orig_url),fp=hp&&!isPdf(p);return `<div class="part" id="pt${esc(p.id)}" hidden><div class="ph"><span><b>${p.ex?"Exercițiul "+esc(p.ex)+": ":""}${esc(p.title||T[p.type])}</b>${p.credits?`<br><small style="color:var(--soft)">${p.type==="rezolvare"?"Rezolvat de":"Credite"}: ${esc(p.credits)}</small>`:""}</span><span class="bar">${hp?`<button class="btn s o" id="d${esc(p.id)}">Descarcă</button>`:""}${isAdm()?`<button class="btn o s" data-ep="${esc(p.id)}">Editează</button><button class="btn o s" id="r${esc(p.id)}">Șterge</button>`:""}</span></div>
+ <div class="pg"><div class="pg-stage" id="stg${esc(p.id)}">${fp?`<button class="btn" data-rv="${esc(p.id)}">Deschide</button> <a class="btn o" href="${esc(p.orig_url)}" target="_blank" rel="noopener">Descarcă ${esc(p.orig_name||"fișier")}</a>`:hp?"":im.length?im.map((u,i)=>`<img loading="lazy" alt="Pagina ${i+1}" src="${esc(u)}">`).join(""):clean(p.html||"<p>Fără pagini afișabile.</p>")}</div></div></div>`}
+async function dl(p){try{const b=await(await fetch(p.orig_url)).blob(),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=p.orig_name||"fisier";document.body.appendChild(a);a.click();a.remove()}catch(e){window.open(p.orig_url,"_blank")}}
 async function delPart(p){if(!isAdm()||!p)return;try{await rest("rpc/admin_delete_part",{method:"POST",body:JSON.stringify({p_id:p.id,pw:$("#pw").value})});await rmPaths([pathOf(p.orig_url),...(p.page_urls||[]).map(pathOf)]);await loadAll();cur?await openExam(cur.id):render()}catch(err){$("#msg").innerHTML=`<div class="msg e">${esc(/parol/i.test(err.message)?"Parolă greșită.":err.message)}</div>`}}
 
 
@@ -391,7 +406,7 @@ $("#pw").oninput=()=>{clearTimeout(admT);admT=setTimeout(async()=>{const was=adm
 $("#axit").onclick=()=>{$("#pw").value="";admOk=false;admSync();render()};
 async function zip(e,P){const b=$("#zip");b.disabled=true;b.textContent="Se pregătește…";try{const z=new JSZip();
  for(const p of P){if(p.orig_url){try{z.file((isRes(p.type)?"resurse/":"originale/")+(p.orig_name||p.id+(isRes(p.type)?".zip":".pdf")),await(await fetch(p.orig_url)).blob())}catch(x){}}}
- const a=document.createElement("a");a.href=URL.createObjectURL(await z.generateAsync({type:"blob"}));a.download=exId(e.stage,e.grade,e.year,subj(e))+".zip";a.click()}catch(x){$("#msg").innerHTML='<div class="msg e">Nu am putut crea arhiva ZIP.</div>'}b.disabled=false;b.textContent="Descarcă tot (ZIP)"}
+ const a=document.createElement("a");a.href=URL.createObjectURL(await z.generateAsync({type:"blob"}));a.download=exId(e.stage,e.grade,e.year,subj(e))+".zip";document.body.appendChild(a);a.click();a.remove()}catch(x){$("#msg").innerHTML='<div class="msg e">Nu am putut crea arhiva ZIP.</div>'}b.disabled=false;b.textContent="Descarcă tot (ZIP)"}
 
 /* ---------- încărcare documente ---------- */
 const KW=["informatic","algoritm","program","pascal","c++","c#","python","word","excel","powerpoint","access","baza de date","baze de date","sql","vba","macro","html","css","javascript","retea","internet","olimpiad","calculator","foaie de calcul","prezentare","formul","tabel","macheta","slide","stil","fisier","variabil","interogar","document","grafic","cerint","punctaj","barem","subiect"];
