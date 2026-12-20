@@ -143,6 +143,8 @@ body::before{opacity:.35}
 .cdn b{display:block;font:800 clamp(32px,5vw,54px) "Bricolage Grotesque";font-variant-numeric:tabular-nums;color:var(--pen2);line-height:1}.cdn span{font-size:13px;color:var(--soft)}
 .sch{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}.sch li{padding:10px 0;border-bottom:1px solid var(--line);display:grid;gap:2px}.sch li:last-child{border:0;padding-bottom:0}.sch li.nx b{color:var(--red)}.sch span{color:var(--soft);font-size:15px}
 @media(max-width:860px){.sp{display:none}.logo{order:1}#up{order:2;margin-left:auto}.adm{order:3}.find{order:4;flex:1 1 100%;justify-content:flex-start}.nav{order:5}}
+.admbar{position:relative;z-index:15;background:var(--red);color:#fff;padding:8px 14px 8px 34px;display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:600;font-size:14px}.admbar[hidden]{display:none}.admbar .btn{background:#fff;color:var(--red);border-color:#fff}
+body.adm-on .top{border-bottom-color:var(--red)}body.adm-on .vc,body.adm-on .part{border-top:3px solid var(--red)}
 </style>
 </head>
 <body>
@@ -154,6 +156,7 @@ body::before{opacity:.35}
   <button class="btn s y" id="up">Încarcă</button>
   <details class="adm"><summary>Admin</summary><div><label for="pw">Parolă pentru ștergere</label><input id="pw" type="password" placeholder="Doar pentru retragere"></div></details>
 </div></header>
+<div class="admbar" id="admbar" hidden><span>Mod admin: poți edita și șterge materiale, documente și ediții.</span><button class="btn s o" id="axit">Ieși</button></div>
 <main><div id="app"></div></main>
 
 <div class="modal" id="m" hidden><div class="box">
@@ -173,7 +176,7 @@ body::before{opacity:.35}
 </div></div>
 
 <div class="modal" id="mm" hidden><div class="box">
-  <h2>Adaugă material</h2><p>Video, PDF, imagine, ZIP sau alt fișier. Sau un link.</p>
+  <h2 id="mh">Adaugă material</h2><p>Video, PDF, imagine, ZIP sau alt fișier. Sau un link.</p>
   <div class="drop" id="mdz">Alege sau trage un fișier<input type="file" id="mfi" hidden></div>
   <div class="g">
     <label class="f">Titlu<input id="mti" placeholder="Ex: Stiluri și cuprins automat în Word"></label>
@@ -196,6 +199,8 @@ const SB_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZ
 const T={subiect:"Subiect",barem:"Barem",rezolvare:"Rezolvare",resurse:"Resurse"},ORD=["subiect","barem","rezolvare","resurse"];
 const APPS=["Word","Excel","PowerPoint","Access"];
 const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const isAdm=()=>$("#pw").value==="AdminAE";
+let editId=null;
 const norm=s=>String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
 const H={apikey:SB_KEY,Authorization:"Bearer "+SB_KEY};
 const MAT_KEY="arhiva_tic_mos_materials_v1",DONE_KEY="arhiva_tic_done_v1",MAXS=4096,MAXA=16000000;
@@ -245,12 +250,12 @@ function card(e){const{ps,h}=stat(e);return `<div class="ex" tabindex="0" role="
  <div class="yr">${esc(e.year||"–")}</div><div><h3>${esc(eTitle(e))}</h3><small>${ps.length} ${ps.length===1?"document":"documente"}</small></div>
  <div class="chips"><span class="${h("subiect")?"ok":""}">Subiect</span><span class="${h("barem")?"ok":""}">Barem</span><span class="${h("rezolvare")?"ok":""}">Rezolvare</span><span class="${h("resurse")?"ok":""}">Resurse</span></div></div>`}
 function bindCards(){document.querySelectorAll(".ex[data-id]").forEach(c=>{c.onclick=()=>openExam(c.dataset.id);c.onkeydown=e=>{if(e.key==="Enter")openExam(c.dataset.id)}})}
-function vcard(v){const m=media(v),del=$("#pw").value;
+function vcard(v){const m=media(v),del=isAdm();
  const th=m?`<div class="th" data-play="${esc(v.id)}">${m.thumb?`<img src="${esc(m.thumb)}" alt="" loading="lazy">`:m.k==="vid"?`<video src="${esc(m.src)}#t=0.5" preload="metadata" muted></video>`:""}<span class="play"></span></div>`
   :`<div class="th"><span class="doc">${esc((v.fileName||"Fișier").split(".").pop().toUpperCase())}</span></div>`;
  return `<article class="vc">${th}<div class="vb"><span class="tag">${esc(v.app||"TIC")}${v.grade?", clasa "+esc(v.grade):""}</span><h3>${esc(v.title)}</h3>${v.note?`<p>${esc(v.note)}</p>`:""}
- <div class="bar" style="margin-top:auto;padding-top:8px">${m?`<button class="btn s" data-play="${esc(v.id)}">Deschide</button>`:""}${v.fileUrl?`<a class="btn s o" href="${esc(v.fileUrl)}" target="_blank" rel="noopener">Descarcă</a>`:""}${v.url&&!m?`<a class="btn s o" href="${esc(v.url)}" target="_blank" rel="noopener">Deschide linkul</a>`:""}${del?`<button class="btn s o" data-del="${esc(v.id)}">Șterge</button>`:""}</div></div></article>`}
-function bindVideo(){document.querySelectorAll("[data-play]").forEach(b=>b.onclick=()=>play(b.dataset.play));document.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>delMat(b.dataset.del))}
+ <div class="bar" style="margin-top:auto;padding-top:8px">${m?`<button class="btn s" data-play="${esc(v.id)}">Deschide</button>`:""}${v.fileUrl?`<a class="btn s o" href="${esc(v.fileUrl)}" target="_blank" rel="noopener">Descarcă</a>`:""}${v.url&&!m?`<a class="btn s o" href="${esc(v.url)}" target="_blank" rel="noopener">Deschide linkul</a>`:""}${del?`<button class="btn s o" data-edit="${esc(v.id)}">Editează</button><button class="btn s o" data-del="${esc(v.id)}">Șterge</button>`:""}</div></div></article>`}
+function bindVideo(){document.querySelectorAll("[data-play]").forEach(b=>b.onclick=()=>play(b.dataset.play));document.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>delMat(b.dataset.del));document.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>openMat(materials.find(x=>x.id===b.dataset.edit)))}
 
 function home(){
  const lastV=materials.slice(0,3),last=exams.slice(0,3);
@@ -288,29 +293,34 @@ function matView(){
  $("#app").innerHTML=`<div class="sh"><div><h1 style="font-size:clamp(34px,5vw,60px);color:var(--pen2)">Materiale</h1></div><button class="btn" id="openMat">Adaugă o lecție</button></div>
   <div class="pills">${["Toate",...APPS].map(a=>`<button class="pill ${mosApp===a?"on":""}" data-app="${a}">${a}${a==="Toate"?"":" ("+materials.filter(x=>x.app===a).length+")"}</button>`).join("")}</div>
   <div class="vgrid">${list.length?list.map(vcard).join(""):'<div class="empty"><b>Nimic aici încă</b>Încarcă un fișier sau lipește un link.</div>'}</div>`;
- $("#openMat").onclick=openMat;document.querySelectorAll("[data-app]").forEach(t=>t.onclick=()=>{mosApp=t.dataset.app;matView()});bindVideo()}
+ $("#openMat").onclick=()=>openMat();document.querySelectorAll("[data-app]").forEach(t=>t.onclick=()=>{mosApp=t.dataset.app;matView()});bindVideo()}
 
 function play(id){const v=materials.find(x=>x.id===id),m=v&&media(v);if(!m)return;$("#plt").textContent=v.title;
  $("#plf").innerHTML=m.k==="vid"?`<video src="${esc(m.src)}" controls autoplay playsinline></video>`:m.k==="img"?`<img src="${esc(m.src)}" alt="">`:m.k==="aud"?`<audio src="${esc(m.src)}" controls autoplay></audio>`:`<iframe src="${esc(m.src)}" allow="autoplay;fullscreen" allowfullscreen></iframe>`;$("#pl").hidden=false}
 const closePl=()=>{$("#pl").hidden=true;$("#plf").innerHTML=""};$("#plx").onclick=closePl;$("#pl").onclick=e=>{if(e.target===$("#pl"))closePl()};
 
-async function delMat(id){if(!$("#pw").value||!confirm("Ștergi materialul?"))return;const it=materials.find(x=>x.id===id),prev=materials;
+async function delMat(id){if(!isAdm()||!confirm("Ștergi materialul?"))return;const it=materials.find(x=>x.id===id),prev=materials;
  materials=materials.filter(x=>x.id!==id);
  if(!await saveMat()){materials=prev;localStorage.setItem(MAT_KEY,JSON.stringify(prev));alert("Nu s-a putut șterge de pe server. Bucket-ul tic trebuie să permită modificarea fișierului mos/index.json (politică UPDATE pe storage.objects).");render();return}
  try{await rmPaths([pathOf(it?.fileUrl)])}catch(e){}render()}
-function openMat(){mFile=null;["#mfi","#mti","#murl","#mnote"].forEach(s=>$(s).value="");$("#mst").innerHTML="";$("#mpr").hidden=true;$("#mapp").value=APPS.includes(mosApp)?mosApp:"Word";$("#mm").hidden=false}
+function openMat(it){editId=it?it.id:null;mFile=null;["#mfi","#mti","#murl","#mnote"].forEach(x=>$(x).value="");$("#mst").innerHTML="";$("#mpr").hidden=true;
+ $("#mapp").value=APPS.includes(mosApp)?mosApp:"Word";$("#mgr").value="";$("#mh").textContent=it?"Editează materialul":"Adaugă material";
+ if(it){$("#mti").value=it.title||"";$("#mapp").value=it.app||"Word";$("#mgr").value=it.grade||"";$("#murl").value=it.url||"";$("#mnote").value=it.note||"";if(it.fileName)$("#mst").innerHTML=`<div class="msg">Fișier actual: <b>${esc(it.fileName)}</b>. Alege altul doar ca să îl înlocuiești.</div>`}
+ $("#mm").hidden=false}
 function setMF(f){mFile=f;$("#mst").innerHTML=`<div class="msg">Fișier ales: <b>${esc(f.name)}</b> (${(f.size/1048576).toFixed(1)} MB)</div>`;if(!$("#mti").value)$("#mti").value=f.name.replace(/\.[^.]+$/,"").replace(/[-_]+/g," ")}
 $("#mcx").onclick=()=>$("#mm").hidden=true;$("#mm").onclick=e=>{if(e.target===$("#mm"))$("#mm").hidden=true};$("#mdz").onclick=()=>$("#mfi").click();
 ["dragover","dragenter"].forEach(n=>$("#mdz").addEventListener(n,e=>{e.preventDefault();$("#mdz").classList.add("dz")}));["dragleave","drop"].forEach(n=>$("#mdz").addEventListener(n,e=>{e.preventDefault();$("#mdz").classList.remove("dz")}));
 $("#mdz").addEventListener("drop",e=>{if(e.dataTransfer.files[0])setMF(e.dataTransfer.files[0])});$("#mfi").onchange=e=>e.target.files[0]&&setMF(e.target.files[0]);
-$("#msv").onclick=async()=>{const title=$("#mti").value.trim(),app=$("#mapp").value,grade=$("#mgr").value,url=$("#murl").value.trim(),note=$("#mnote").value.trim();
- if(!title&&!mFile&&!url){$("#mst").innerHTML='<div class="msg e">Adaugă un titlu, un fișier sau un link video.</div>';return}
+$("#msv").onclick=async()=>{const title=$("#mti").value.trim(),app=$("#mapp").value,grade=$("#mgr").value,url=$("#murl").value.trim(),note=$("#mnote").value.trim(),old=editId?materials.find(x=>x.id===editId):null;
+ if(!title&&!mFile&&!url&&!old?.fileUrl){$("#mst").innerHTML='<div class="msg e">Adaugă un titlu, un fișier sau un link.</div>';return}
  const b=$("#msv");b.disabled=true;b.textContent="Se încarcă…";
- try{let fileUrl="",fileName="";if(mFile){fileName=mFile.name;$("#mpr").hidden=false;
-   fileUrl=await putFile(`mos/${Date.now()}-${norm(mFile.name).replace(/[^a-z0-9._-]+/g,"-")}`,mFile,p=>$("#mpr i").style.width=Math.round(p*100)+"%")}
-  materials.unshift({id:"m"+Date.now(),title:title||fileName||app,app,grade,url,note,fileUrl,fileName});
-  const shared=await saveMat();$("#mm").hidden=true;mosApp=app;view="mat";cur=null;render();
-  if(!shared)alert("Lecția s-a salvat doar pe acest dispozitiv. Bucket-ul tic trebuie să permită scrierea fișierului mos/index.json ca să o vadă și alții.")}
+ try{let fileUrl=old?.fileUrl||"",fileName=old?.fileName||"",oldPath=null;
+  if(mFile){oldPath=pathOf(fileUrl);fileName=mFile.name;$("#mpr").hidden=false;fileUrl=await putFile(`mos/${Date.now()}-${norm(mFile.name).replace(/[^a-z0-9._-]+/g,"-")}`,mFile,p=>$("#mpr i").style.width=Math.round(p*100)+"%")}
+  const data={title:title||fileName||app,app,grade,url,note,fileUrl,fileName};
+  if(old)Object.assign(old,data);else materials.unshift({id:"m"+Date.now(),...data});
+  const shared=await saveMat();if(oldPath&&shared)try{await rmPaths([oldPath])}catch(e){}
+  $("#mm").hidden=true;mosApp=app;view="mat";cur=null;render();
+  if(!shared)alert("Modificarea s-a salvat doar pe acest dispozitiv. Bucket-ul tic trebuie să permită scrierea fișierului mos/index.json.")}
  catch(err){$("#mst").innerHTML=`<div class="msg e">${esc(err.message)}</div>`}
  b.disabled=false;b.textContent="Salvează"};
 
@@ -326,7 +336,7 @@ async function renderPdf(part){const stg=document.getElementById("stg"+part.id);
 function showExam(){const e=cur,P=[...curParts].sort((a,b)=>ORD.indexOf(a.type)-ORD.indexOf(b.type)||(+a.ex||0)-(+b.ex||0));
  const res=P.filter(p=>p.type==="resurse"&&p.orig_url),docs=P.filter(p=>p.type!=="resurse"),sol=[...new Set(P.filter(p=>p.type==="rezolvare"&&p.ex).map(p=>+p.ex))].sort((a,b)=>a-b),full=P.some(p=>p.type==="rezolvare"&&!p.ex),has=t=>P.some(p=>p.type===t),dn=done.has(e.id);
  $("#app").innerHTML=`<div class="crumb"><a id="bk">Ediții</a> / ${esc(e.year||"")}</div>
-  <div class="eh"><h1>${esc(eTitle(e))}, ${esc(e.year||"")}</h1><div class="bar"><button class="btn ${dn?"y":"o"}" id="dn">${dn?"Rezolvat":"Marchează rezolvat"}</button><button class="btn" id="zip">Descarcă tot (ZIP)</button><button class="btn o" id="add">Încarcă</button><button class="btn o s" id="dx" ${$("#pw").value?"":"hidden"}>Șterge ediția</button></div></div>
+  <div class="eh"><h1>${esc(eTitle(e))}, ${esc(e.year||"")}</h1><div class="bar"><button class="btn ${dn?"y":"o"}" id="dn">${dn?"Rezolvat":"Marchează rezolvat"}</button><button class="btn" id="zip">Descarcă tot (ZIP)</button><button class="btn o" id="add">Încarcă</button><button class="btn o s" id="dx" ${isAdm()?"":"hidden"}>Șterge ediția</button></div></div>
   <div class="cov"><span>Subiect: <b class="${has("subiect")?"ok":"no"}">${has("subiect")?"da":"lipsă"}</b></span><span>Barem: <b class="${has("barem")?"ok":"no"}">${has("barem")?"da":"lipsă"}</b></span>
   <span>Rezolvări: <b class="${full||sol.length?"ok":"no"}">${full?"complete":sol.length?"ex. "+sol.join(", "):"lipsă"}</b></span><span>Resurse: <b class="${res.length?"ok":"no"}">${res.length?res.length+" arhive":"lipsă"}</b></span></div>
   <div class="res-box"><div><b>Resurse</b><div style="font-size:14px">${res.length?"":"Nimic încărcat."}</div></div><div class="bar">${res.map(r=>`<a class="btn s o" href="${esc(r.orig_url)}" target="_blank" rel="noopener">${esc(r.orig_name||"resurse.zip")}</a>`).join("")}</div></div>
@@ -335,11 +345,12 @@ function showExam(){const e=cur,P=[...curParts].sort((a,b)=>ORD.indexOf(a.type)-
  $("#dn").onclick=()=>{done.has(e.id)?done.delete(e.id):done.add(e.id);localStorage.setItem(DONE_KEY,JSON.stringify([...done]));render()};
  P.forEach(p=>{const d=document.getElementById("d"+p.id);if(d)d.onclick=()=>window.open(p.orig_url,"_blank");const r=document.getElementById("r"+p.id);if(r)r.onclick=()=>delPart(p);if(p.type!=="resurse"&&p.orig_url&&isPdf(p))renderPdf(p)})}
 const isPdf=p=>/\.pdf$/i.test(p.orig_name||p.orig_url||"");
-function partHtml(p){const im=p.page_urls||[],hp=Boolean(p.orig_url),fp=hp&&!isPdf(p);return `<div class="part"><div class="ph"><b>${p.ex?"Exercițiul "+esc(p.ex)+": ":""}${esc(p.title||T[p.type])}</b><span class="bar">${hp?`<button class="btn s o" id="d${p.id}">Descarcă</button>`:""}<button class="btn o s" id="r${p.id}" ${$("#pw").value?"":"hidden"}>Șterge</button></span></div>
+function partHtml(p){const im=p.page_urls||[],hp=Boolean(p.orig_url),fp=hp&&!isPdf(p);return `<div class="part"><div class="ph"><b>${p.ex?"Exercițiul "+esc(p.ex)+": ":""}${esc(p.title||T[p.type])}</b><span class="bar">${hp?`<button class="btn s o" id="d${p.id}">Descarcă</button>`:""}<button class="btn o s" id="r${p.id}" ${isAdm()?"":"hidden"}>Șterge</button></span></div>
  <div class="pg"><div class="pg-stage" id="stg${p.id}">${fp?`<a class="btn" href="${esc(p.orig_url)}" target="_blank" rel="noopener">Descarcă ${esc(p.orig_name||"fișier")}</a>`:im.length?im.map((u,i)=>`<img loading="lazy" alt="Pagina ${i+1}" src="${esc(u)}">`).join(""):clean(p.html||"<p>Fără pagini afișabile.</p>")}</div></div></div>`}
-async function delPart(p){const pw=$("#pw").value;if(!pw)return;try{await rmPaths([pathOf(p.orig_url),...(p.page_urls||[]).map(pathOf)]);await rest("rpc/admin_delete_part",{method:"POST",body:JSON.stringify({p_id:p.id,pw})});await loadAll();cur?await openExam(cur.id):render()}catch(err){$("#msg").innerHTML=`<div class="msg e">${esc(/parol/i.test(err.message)?"Parolă greșită.":err.message)}</div>`}}
-async function delExam(e,P){const pw=$("#pw").value;if(!pw)return;try{await rmPaths((P||[]).flatMap(p=>[pathOf(p.orig_url),...(p.page_urls||[]).map(pathOf)]));await rest("rpc/admin_delete_exam",{method:"POST",body:JSON.stringify({p_id:e.id,pw})});cur=null;await loadAll();render()}catch(err){$("#msg").innerHTML=`<div class="msg e">${esc(/parol/i.test(err.message)?"Parolă greșită.":err.message)}</div>`}}
-$("#pw").oninput=()=>render();
+async function delPart(p){const pw=$("#pw").value;if(!isAdm())return;try{await rmPaths([pathOf(p.orig_url),...(p.page_urls||[]).map(pathOf)]);await rest("rpc/admin_delete_part",{method:"POST",body:JSON.stringify({p_id:p.id,pw})});await loadAll();cur?await openExam(cur.id):render()}catch(err){$("#msg").innerHTML=`<div class="msg e">${esc(/parol/i.test(err.message)?"Parolă greșită.":err.message)}</div>`}}
+async function delExam(e,P){const pw=$("#pw").value;if(!isAdm())return;try{await rmPaths((P||[]).flatMap(p=>[pathOf(p.orig_url),...(p.page_urls||[]).map(pathOf)]));await rest("rpc/admin_delete_exam",{method:"POST",body:JSON.stringify({p_id:e.id,pw})});cur=null;await loadAll();render()}catch(err){$("#msg").innerHTML=`<div class="msg e">${esc(/parol/i.test(err.message)?"Parolă greșită.":err.message)}</div>`}}
+const admSync=()=>{const on=isAdm();document.body.classList.toggle("adm-on",on);$("#admbar").hidden=!on;if(on)document.querySelector("details.adm").open=false};
+$("#pw").oninput=()=>{admSync();render()};$("#axit").onclick=()=>{$("#pw").value="";admSync();render()};
 async function zip(e,P){const b=$("#zip");b.disabled=true;b.textContent="Se pregătește…";try{const z=new JSZip();
  for(const p of P){if(p.orig_url){try{z.file((p.type==="resurse"?"resurse/":"originale/")+(p.orig_name||p.id+(p.type==="resurse"?".zip":".pdf")),await(await fetch(p.orig_url)).blob())}catch(x){}}
   if(p.type!=="resurse")for(let i=0;i<(p.page_urls||[]).length;i++){try{z.file(`pagini/${p.id}-p${i+1}.png`,await(await fetch(p.page_urls[i])).blob())}catch(x){}}}
