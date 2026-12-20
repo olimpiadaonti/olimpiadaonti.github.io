@@ -169,11 +169,11 @@ body.adm-on .top{border-bottom-color:var(--red)}body.adm-on .vc,body.adm-on .par
   <button class="btn s y" id="up">Încarcă</button>
   <details class="adm"><summary>Admin</summary><div><label for="pw">Parolă pentru ștergere</label><input id="pw" type="password" placeholder="Doar pentru retragere" autocomplete="off"></div></details>
 </div></header>
-<div class="admbar" id="admbar" hidden><span>Mod admin: poți edita și șterge materiale, documente și ediții.</span><button class="btn s o" id="axit">Ieși</button></div>
+<div class="admbar" id="admbar" hidden><span>Mod admin</span><button class="btn s o" id="axit">Ieși</button></div>
 <main><div id="app"></div></main>
 
 <div class="modal" id="m" hidden><div class="box">
-  <h2>Încarcă în arhivă</h2><p>PDF-uri de orice dimensiune (nu există limită de pagini) sau arhive de resurse.</p>
+  <h2>Încarcă în arhivă</h2><p>PDF-uri de orice dimensiune sau arhive de resurse.</p>
   <div class="drop" id="dz">Alege sau trage un fișier<input type="file" id="fi" hidden></div>
   <div id="st"></div><div class="prog" id="pr" hidden><i></i></div>
   <div id="fm" hidden><div class="g">
@@ -181,7 +181,7 @@ body.adm-on .top{border-bottom-color:var(--red)}body.adm-on .vc,body.adm-on .par
     <label>Tip<select id="ty"><option value="subiect">Subiect</option><option value="barem">Barem</option><option value="rezolvare">Rezolvare</option><option value="resurse">Resurse</option></select></label>
     <label>Exercițiu (gol = tot fișierul)<input id="ex" inputmode="numeric" placeholder="ex: 2"></label>
     <label class="f">Credite: cine a rezolvat (opțional)<input id="cr" maxlength="250" placeholder="Ex: Ion Popescu, Maria Ionescu"></label>
-    <label>Etapa<select id="se"><option value="">–</option><option>Locală</option><option>Județeană</option><option>Națională</option><option>Interjudețeană</option></select></label>
+    <label>Etapa<select id="se"><option value="">–</option><option>Județeană</option><option>Națională</option></select></label>
     <label>Clasa<select id="gr"><option value="">–</option><option>IX</option><option>X</option><option>XI</option><option>XII</option></select></label>
     <label>Anul<input id="yr" type="number" min="2000" max="2040"></label>
     <label>Secțiune<select id="sj"><option>TIC</option><option>C#</option></select></label></div>
@@ -223,7 +223,6 @@ const MAXS=4096,MAXA=16000000;
 let exams=[],lite=[],materials=[],view="home",cur=null,curParts=[],pend=null,mFile=null,ctx=null,mosApp="Toate",editId=null,editPart=null,admOk=false,admT,rvTok=0,loadErr="";
 let F={q:"",g:"",s:"",y:"",t:"",d:""};
 const isAdm=()=>admOk;
-/* Starea paginii (secțiune, ediție, filtre, derulare) rămâne la reîncărcare. */
 let pendingExam=null,booted=false,lastHash="",firstSync=true;
 try{const st=JSON.parse(sessionStorage.getItem("arhiva_st")||"null");if(st){F={...F,...(st.F||{})};mosApp=st.mosApp||mosApp}}catch(e){}
 (function(){const a=location.hash.replace(/^#\/?/,"").split("/");if(a[0]==="editie"&&a[1]){pendingExam=decodeURIComponent(a[1]);view="arh"}else view=a[0]==="editii"?"arh":a[0]==="materiale"?"mat":"home"})();
@@ -244,7 +243,6 @@ function putFile(path,blob,onp){return new Promise((ok,no)=>{const x=new XMLHttp
  x.onload=()=>x.status<300?ok(`${SB_URL}/storage/v1/object/public/tic/${path}`):no(new Error(x.status===413?"Fișierul depășește limita de dimensiune a bucket-ului din Supabase (rulează actualizare.sql sau folosește un link).":"Încărcarea fișierului a eșuat ("+x.status+")."));
  x.onerror=()=>no(new Error("Eroare de rețea la încărcare."));x.send(blob)})}
 const pathOf=u=>{const m=String(u||"").match(/\/storage\/v1\/object\/public\/tic\/(.+)$/);return m?decodeURIComponent(m[1]):null};
-/* Ștergerea fișierelor din Storage este opțională: dacă nu ai politică de ștergere, fișierele rămân, iar rândurile din baza de date se șterg oricum. */
 async function rmPaths(p){p=[...new Set((p||[]).filter(Boolean))];if(!p.length)return;try{await fetch(`${SB_URL}/storage/v1/object/tic`,{method:"DELETE",headers:{...H,"Content-Type":"application/json"},body:JSON.stringify({prefixes:p})})}catch(e){}}
 async function loadAll(){loadErr="";try{const [a,b]=await Promise.all([rest("exams?select=*&order=year.desc"),rest("parts?select=id,exam_id,type,ex")]);exams=Array.isArray(a)?a:[];lite=Array.isArray(b)?b:[]}catch(e){loadErr=e.message}}
 const rowToMat=r=>({id:r.id,title:r.title,app:r.app,grade:r.grade,url:r.url,note:r.note,fileUrl:r.file_url,fileName:r.file_name});
@@ -356,7 +354,6 @@ $("#msv").onclick=async()=>{const title=$("#mti").value.trim(),app=$("#mapp").va
 
 async function openExam(id){cur=exams.find(e=>e.id===id)||null;curParts=[];scrollTo(0,0);render();if(!cur)return;try{const p=await rest(`parts?exam_id=eq.${encodeURIComponent(id)}&select=*&order=created_at`);curParts=Array.isArray(p)?p:[]}catch(e){}render()}
 
-/* Pagini PDF: toate paginile, desenate la rezoluția ecranului doar când ajung în vizor. */
 async function renderPdf(part,tok){const stg=document.getElementById("stg"+part.id);if(!stg||!part.orig_url)return;stg.innerHTML='<div class="msg">Se pregătește PDF-ul…</div>';
  try{const pdf=await pdfjsLib.getDocument({url:part.orig_url,useSystemFonts:true}).promise;if(tok!==rvTok)return;stg.innerHTML="";
   const W=Math.max(300,Math.min(stg.clientWidth||900,980)),dpr=Math.min(Math.max(devicePixelRatio||1,1.5),2.5),pages=[];
@@ -371,7 +368,6 @@ async function renderPdf(part,tok){const stg=document.getElementById("stg"+part.
  catch(e){const im=part.page_urls||[];stg.innerHTML=im.length?im.map((u,i)=>`<img loading="lazy" alt="Pagina ${i+1}" src="${esc(u)}">`).join(""):`<div class="msg e">Nu am putut afișa PDF-ul: ${esc(e.message)}. Folosește „Descarcă”.</div>`}}
 
 const isPdf=p=>/\.pdf$/i.test(p.orig_name||p.orig_url||"");
-/* Eticheta butonului: „Ex 2: nume” (numele apare doar dacă a fost completat un titlu propriu). */
 function exLabel(p,e){const t=String(p.title||"").trim(),generic=!t||t===eTitle(e)||t===T[p.type]||t===T[p.type]+", "+eTitle(e);
  if(p.ex)return "Ex "+p.ex+(generic?"":": "+t);return generic?(T[p.type]||"Document"):t}
 function showExam(){const e=cur,P=[...curParts].sort((a,b)=>ORD.indexOf(a.type)-ORD.indexOf(b.type)||(+a.ex||0)-(+b.ex||0));rvTok++;const tok=rvTok;
@@ -388,7 +384,6 @@ function showExam(){const e=cur,P=[...curParts].sort((a,b)=>ORD.indexOf(a.type)-
  document.querySelectorAll("[data-rr]").forEach(b=>b.onclick=()=>delPart(P.find(p=>p.id===b.dataset.rr)));
  document.querySelectorAll("[data-ep]").forEach(b=>b.onclick=()=>openEditPart(P.find(p=>p.id===b.dataset.ep)));
  document.querySelectorAll("[data-rv]").forEach(b=>b.onclick=()=>{const r=P.find(p=>p.id===b.dataset.rv);if(r)openReader({fileUrl:r.orig_url,fileName:r.orig_name,title:r.title||r.orig_name})});
- /* Buton pe exercițiu: deschide documentul dedesubt; a doua apăsare îl retrage. */
  document.querySelectorAll("[data-tg]").forEach(b=>b.onclick=()=>{const p=P.find(x=>x.id===b.dataset.tg),box=p&&document.getElementById("pt"+p.id);if(!box)return;
   const open=box.hidden;box.hidden=!open;b.classList.toggle("on",open);b.setAttribute("aria-expanded",String(open));
   if(open){if(p.orig_url&&isPdf(p)&&!box.dataset.r){box.dataset.r="1";renderPdf(p,tok)}box.scrollIntoView({behavior:"smooth",block:"nearest"})}});
@@ -399,7 +394,6 @@ async function dl(p){try{const b=await(await fetch(p.orig_url)).blob(),a=documen
 async function delPart(p){if(!isAdm()||!p)return;try{await rest("rpc/admin_delete_part",{method:"POST",body:JSON.stringify({p_id:p.id,pw:$("#pw").value})});await rmPaths([pathOf(p.orig_url),...(p.page_urls||[]).map(pathOf)]);await loadAll();cur?await openExam(cur.id):render()}catch(err){$("#msg").innerHTML=`<div class="msg e">${esc(/parol/i.test(err.message)?"Parolă greșită.":err.message)}</div>`}}
 
 
-/* Admin: parola se verifică pe server (funcția admin_check), nu în codul paginii. */
 const admSync=()=>{document.body.classList.toggle("adm-on",admOk);$("#admbar").hidden=!admOk;if(admOk)document.querySelector("details.adm").open=false};
 async function admCheck(){const pw=$("#pw").value;if(!pw){admOk=false;return}try{admOk=(await rest("rpc/admin_check",{method:"POST",body:JSON.stringify({pw})}))===true}catch(e){admOk=false}}
 $("#pw").oninput=()=>{clearTimeout(admT);admT=setTimeout(async()=>{const was=admOk;await admCheck();admSync();if(was!==admOk)render()},500)};
@@ -408,7 +402,6 @@ async function zip(e,P){const b=$("#zip");b.disabled=true;b.textContent="Se preg
  for(const p of P){if(p.orig_url){try{z.file((isRes(p.type)?"resurse/":"originale/")+(p.orig_name||p.id+(isRes(p.type)?".zip":".pdf")),await(await fetch(p.orig_url)).blob())}catch(x){}}}
  const a=document.createElement("a");a.href=URL.createObjectURL(await z.generateAsync({type:"blob"}));a.download=exId(e.stage,e.grade,e.year,subj(e))+".zip";document.body.appendChild(a);a.click();a.remove()}catch(x){$("#msg").innerHTML='<div class="msg e">Nu am putut crea arhiva ZIP.</div>'}b.disabled=false;b.textContent="Descarcă tot (ZIP)"}
 
-/* ---------- încărcare documente ---------- */
 const KW=["informatic","algoritm","program","pascal","c++","c#","python","word","excel","powerpoint","access","baza de date","baze de date","sql","vba","macro","html","css","javascript","retea","internet","olimpiad","calculator","foaie de calcul","prezentare","formul","tabel","macheta","slide","stil","fisier","variabil","interogar","document","grafic","cerint","punctaj","barem","subiect"];
 function analyze(text,name){const t=norm(name+" "+text.slice(0,12000)),hits=KW.filter(k=>t.includes(k)).length,c=r=>(t.match(r)||[]).length,isZip=!/\.pdf$/i.test(name),sc={barem:c(/barem|punctaj/g),rezolvare:c(/rezolvar|solutie|solutii/g),subiect:c(/subiect|cerinta|se cere|timp de lucru/g)};
  let type=isZip?"resurse":"subiect",b=0;if(!isZip)for(const k in sc)if(sc[k]>b){b=sc[k];type=k}
@@ -462,7 +455,6 @@ $("#sv").onclick=async()=>{if(editPart)return saveEditPart();if(!pend)return;con
   await loadAll();M.hidden=true;cur=exams.find(x=>x.id===exam_id)||null;cur?await openExam(cur.id):render()}
  catch(e){$("#st").innerHTML=`<div class="msg e">${esc(e.message)}</div>`}b.disabled=false;b.textContent="Salvează"};
 
-/* Cititor: deschide frumos orice tip de material (PDF, imagine, Word/Excel/PowerPoint, text, CSV, ZIP). */
 const TXT=/^(txt|csv|tsv|md|json|py|cpp|c|h|pas|sql|html?|css|js|bas|vba|vb|cs|java|xml|log|ini)$/,OFF=/^(docx?|xlsx?|xlsm|pptx?|odt|ods|odp)$/;
 function csvRows(t,d){const rows=[];let r=[],c="",q=false;for(let i=0;i<t.length&&rows.length<400;i++){const ch=t[i];if(q){if(ch==='"'){if(t[i+1]==='"'){c+='"';i++}else q=false}else c+=ch}else if(ch==='"')q=true;else if(ch===d){r.push(c);c=""}else if(ch==="\n"){r.push(c.replace(/\r$/,""));rows.push(r);r=[];c=""}else c+=ch}if(c||r.length){r.push(c);rows.push(r)}return rows}
 async function zipList(url,b){const z=await JSZip.loadAsync(await(await fetch(url)).arrayBuffer()),es=Object.values(z.files).filter(f=>!f.dir),prev=/\.(png|jpe?g|gif|webp|txt|csv|md|json|py|cpp|c|h|pas|sql|html?|css|js|bas|vba|xml)$/i;
