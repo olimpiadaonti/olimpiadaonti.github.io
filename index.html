@@ -294,7 +294,10 @@ function play(id){const v=materials.find(x=>x.id===id),m=v&&media(v);if(!m)retur
  $("#plf").innerHTML=m.k==="vid"?`<video src="${esc(m.src)}" controls autoplay playsinline></video>`:m.k==="img"?`<img src="${esc(m.src)}" alt="">`:m.k==="aud"?`<audio src="${esc(m.src)}" controls autoplay></audio>`:`<iframe src="${esc(m.src)}" allow="autoplay;fullscreen" allowfullscreen></iframe>`;$("#pl").hidden=false}
 const closePl=()=>{$("#pl").hidden=true;$("#plf").innerHTML=""};$("#plx").onclick=closePl;$("#pl").onclick=e=>{if(e.target===$("#pl"))closePl()};
 
-async function delMat(id){if(!$("#pw").value)return;const it=materials.find(x=>x.id===id);try{await rmPaths([pathOf(it?.fileUrl)])}catch(e){}materials=materials.filter(x=>x.id!==id);await saveMat();render()}
+async function delMat(id){if(!$("#pw").value||!confirm("Ștergi materialul?"))return;const it=materials.find(x=>x.id===id),prev=materials;
+ materials=materials.filter(x=>x.id!==id);
+ if(!await saveMat()){materials=prev;localStorage.setItem(MAT_KEY,JSON.stringify(prev));alert("Nu s-a putut șterge de pe server. Bucket-ul tic trebuie să permită modificarea fișierului mos/index.json (politică UPDATE pe storage.objects).");render();return}
+ try{await rmPaths([pathOf(it?.fileUrl)])}catch(e){}render()}
 function openMat(){mFile=null;["#mfi","#mti","#murl","#mnote"].forEach(s=>$(s).value="");$("#mst").innerHTML="";$("#mpr").hidden=true;$("#mapp").value=APPS.includes(mosApp)?mosApp:"Word";$("#mm").hidden=false}
 function setMF(f){mFile=f;$("#mst").innerHTML=`<div class="msg">Fișier ales: <b>${esc(f.name)}</b> (${(f.size/1048576).toFixed(1)} MB)</div>`;if(!$("#mti").value)$("#mti").value=f.name.replace(/\.[^.]+$/,"").replace(/[-_]+/g," ")}
 $("#mcx").onclick=()=>$("#mm").hidden=true;$("#mm").onclick=e=>{if(e.target===$("#mm"))$("#mm").hidden=true};$("#mdz").onclick=()=>$("#mfi").click();
