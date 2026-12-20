@@ -353,10 +353,7 @@ function home(){
   <div class="idx">
     ${Q.map(([c,k,l,d])=>`<div class="idx-row" data-t="${k}"><span class="code">${c}</span><strong>${l}</strong><span class="desc">${d}</span><span class="cnt">${k==="materiale"?videos.length+" clipuri":n(k)+" fișiere"}</span></div>`).join("")}
   </div>
-  <div class="note-strip">
-    <p>Poți trimite și rezolvarea unui singur exercițiu sau arhiva <b>resurse.zip</b>; se leagă de ediția existentă.</p>
-    <a class="btn s o" data-go="edu">Teorie &amp; Video →</a>
-  </div>`;
+  `;
  document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{view=b.dataset.go;render()});
  document.querySelectorAll(".idx-row").forEach(r=>r.onclick=()=>{if(r.dataset.t==="materiale"){view="edu"}else{F.t=r.dataset.t;view="arh"}render()});
 }
