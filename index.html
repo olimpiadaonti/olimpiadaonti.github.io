@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Arhiva TIC – Olimpiada de Tehnologia Informației</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Arhivă publică cu subiecte, bareme, rezolvări, resurse ZIP și videoclipuri educative pentru Olimpiada de TIC.">
+<meta name="description" content="Arhivă publică cu subiecte, bareme, rezolvări, resurse ZIP și materiale MOS pentru Olimpiada de TIC.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -66,7 +66,7 @@ button,input,select{font:inherit;color:inherit}
 .btn.s{padding:5px 10px;font-size:13px}
 .btn:disabled{opacity:.5;cursor:default}
 
-/* Antet editorial */
+/* Antet */
 .mast{
   display:grid;grid-template-columns:1fr auto;gap:24px;align-items:end;
   padding:18px 22px;background:linear-gradient(90deg,#fff 0%,var(--sheet) 100%);
@@ -123,16 +123,23 @@ input:focus,select:focus{outline:2px solid var(--blue);outline-offset:0}
 .st span{font:500 11.5px "IBM Plex Mono",monospace;padding:2px 7px;border:1px solid var(--rule);border-radius:3px;color:var(--ink2);background:var(--sheet)}
 .st span.ok{color:var(--ok);border-color:#93CBB2;background:#EAF6F0}
 
-/* Videoclipuri */
-.vid-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px;margin-bottom:28px}
-.vid-card{background:#fff;border:1px solid var(--rule);border-radius:4px;overflow:hidden;display:flex;flex-direction:column}
-.vid-frame{position:relative;aspect-ratio:16/9;background:var(--ink);border-bottom:1px solid var(--rule)}
-.vid-frame iframe,.vid-frame video{width:100%;height:100%;border:0;display:block}
-.vid-body{padding:14px 16px;display:flex;flex-direction:column;gap:6px;flex:1}
-.vid-meta{font:500 11px "IBM Plex Mono",monospace;color:var(--blue);text-transform:uppercase;letter-spacing:.05em}
-.vid-card h3{font-size:16px;color:var(--blue-deep)}
-.vid-card p{margin:0;font-size:13.5px;color:var(--ink2)}
-.vid-act{margin-top:auto;padding-top:8px;display:flex;justify-content:space-between;align-items:center}
+/* Materiale MOS */
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.tab{
+  padding:6px 12px;border-radius:4px;border:1px solid var(--rule2);
+  background:#fff;color:var(--ink2);font-size:13.5px;font-weight:600;cursor:pointer;
+}
+.tab.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.mat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px;margin-bottom:28px}
+.mat-card{background:#fff;border:1px solid var(--rule);border-radius:4px;overflow:hidden;display:flex;flex-direction:column}
+.mat-frame{position:relative;aspect-ratio:16/9;background:var(--ink);border-bottom:1px solid var(--rule)}
+.mat-frame iframe,.mat-frame video{width:100%;height:100%;border:0;display:block}
+.mat-doc{padding:16px;background:var(--sheet);border-bottom:1px solid var(--rule);display:flex;flex-direction:column;gap:8px}
+.mat-body{padding:14px 16px;display:flex;flex-direction:column;gap:6px;flex:1}
+.mat-meta{font:500 11px "IBM Plex Mono",monospace;color:var(--blue);text-transform:uppercase;letter-spacing:.05em}
+.mat-card h3{font-size:16px;color:var(--blue-deep)}
+.mat-card p{margin:0;font-size:13.5px;color:var(--ink2)}
+.mat-act{margin-top:auto;padding-top:8px;display:flex;justify-content:space-between;align-items:center;gap:8px}
 
 /* Pagina unei ediții */
 .crumb{font:500 12.5px "IBM Plex Mono",monospace;color:var(--ink2);margin-bottom:12px}
@@ -176,7 +183,7 @@ input:focus,select:focus{outline:2px solid var(--blue);outline-offset:0}
 .modal[hidden]{display:none}
 .box{background:#fff;border:1px solid var(--rule2);border-radius:6px;width:min(600px,100%);max-height:92vh;overflow:auto;padding:24px}
 .box h2{font-family:"Newsreader",Georgia,serif;font-size:24px;margin-bottom:4px}
-.drop{border:1.5px dashed var(--rule2);border-radius:4px;padding:26px;text-align:center;cursor:pointer;color:var(--ink2);margin:14px 0;background:var(--sheet)}
+.drop{border:1.5px dashed var(--rule2);border-radius:4px;padding:22px;text-align:center;cursor:pointer;color:var(--ink2);margin:12px 0;background:var(--sheet)}
 .drop:hover,.drop.dz{border-color:var(--blue);background:var(--blue-wash);color:var(--ink)}
 .g{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
 .g label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;font-weight:600;color:var(--ink2)}
@@ -212,21 +219,27 @@ input:focus,select:focus{outline:2px solid var(--blue);outline-offset:0}
     <div class="rail-lbl">Cuprins</div>
     <a data-v="home">Prezentare</a>
     <a data-v="arh">Ediții</a>
-    <a id="up">+ Încarcă PDF / ZIP</a>
+    <a data-v="mat">Materiale</a>
+    <a id="up">+ Încarcă</a>
+    <div class="rail-foot">
+      <label for="pw">Parolă ștergere</label>
+      <input id="pw" type="password" placeholder="doar pentru retragere">
+      <div class="srv">Supabase activ</div>
+    </div>
   </aside>
   <main class="page"><div id="app"></div></main>
 </div>
 
-<!-- Modal Încarcare PDF / Resurse ZIP -->
+<!-- Modal Încarcă PDF / ZIP pe ediție -->
 <div class="modal" id="m" hidden><div class="box">
-  <h2>Încarcă document sau resurse</h2>
-  <p style="color:var(--ink2);margin:0;font-size:14px">PDF cu subiect, barem, rezolvare sau teorie ori arhivă <b>resurse.zip</b> pentru rezolvarea subiectului.</p>
+  <h2>Încarcă în arhivă</h2>
+  <p style="color:var(--ink2);margin:0;font-size:14px">PDF (subiect, barem, rezolvare) sau arhivă <b>resurse.zip</b>.</p>
   <div class="drop" id="dz">Alege sau trage un fișier PDF sau ZIP<input type="file" id="fi" accept=".pdf,.zip,application/zip,application/pdf" hidden></div>
   <div id="st"></div><div class="prog" id="pr" hidden><i></i></div>
   <div id="fm" hidden>
     <div class="g">
       <label class="f">Titlu<input id="ti"></label>
-      <label>Tip<select id="ty"><option value="subiect">Subiect</option><option value="barem">Barem</option><option value="rezolvare">Rezolvare</option><option value="resurse">Resurse (.zip)</option><option value="materiale">Teorie / materiale</option></select></label>
+      <label>Tip<select id="ty"><option value="subiect">Subiect</option><option value="barem">Barem</option><option value="rezolvare">Rezolvare</option><option value="resurse">Resurse (.zip)</option></select></label>
       <label>Exercițiu (gol = tot fișierul)<input id="ex" inputmode="numeric" placeholder="ex: 2"></label>
       <label>Etapa<select id="se"><option value="">–</option><option>Locală</option><option>Județeană</option><option>Națională</option><option>Interjudețeană</option></select></label>
       <label>Clasa<select id="gr"><option value="">–</option><option>IX</option><option>X</option><option>XI</option><option>XII</option></select></label>
@@ -237,21 +250,28 @@ input:focus,select:focus{outline:2px solid var(--blue);outline-offset:0}
   <div class="bar" style="justify-content:flex-end;margin-top:8px" id="cb"><button class="btn o" id="cx2">Închide</button></div>
 </div></div>
 
-<!-- Modal Adaugă Videoclip Educativ -->
-<div class="modal" id="vm" hidden><div class="box">
-  <h2>Adaugă videoclip</h2>
-  <p style="color:var(--ink2);margin:0;font-size:14px">Lipește un link YouTube / Vimeo sau un fișier video (.mp4 / .webm).</p>
+<!-- Modal Adaugă Material MOS (PDF / ZIP / Video) -->
+<div class="modal" id="mm" hidden><div class="box">
+  <h2>Adaugă material</h2>
+  <p style="color:var(--ink2);margin:0;font-size:14px">Încarcă un PDF/ZIP sau lipește un link YouTube/Vimeo/MP4 pentru aplicațiile MOS.</p>
+  <div class="drop" id="mdz">Opțional: alege sau trage PDF / ZIP<input type="file" id="mfi" accept=".pdf,.zip,.mp4,.webm,application/pdf,application/zip,video/*" hidden></div>
   <div class="g">
-    <label class="f">Titlu lecție<input id="vti" placeholder="Ex: Formule condiționale și XLOOKUP în Excel"></label>
-    <label>Capitol / Etichetă<input id="vtag" placeholder="Ex: Excel, Word, SQL, Access"></label>
-    <label>Clasa<select id="vgr"><option value="">General</option><option>IX</option><option>X</option><option>XI</option><option>XII</option></select></label>
-    <label class="f">Link YouTube / Vimeo sau URL video direct<input id="vurl" placeholder="https://www.youtube.com/watch?v=... sau https://.../lectie.mp4"></label>
-    <label class="f">Notă scurtă<input id="vnote" placeholder="Ce se explică pe scurt în clip"></label>
+    <label class="f">Titlu<input id="mti" placeholder="Ex: Stiluri, cuprins și secțiuni în Word"></label>
+    <label>Aplicație MOS<select id="mapp">
+      <option value="Word">Word</option>
+      <option value="Excel">Excel</option>
+      <option value="PowerPoint">PowerPoint</option>
+      <option value="Access">Access</option>
+      <option value="Outlook">Outlook</option>
+    </select></label>
+    <label>Clasa<select id="mgr"><option value="">General</option><option>IX</option><option>X</option><option>XI</option><option>XII</option></select></label>
+    <label class="f">Link video (YouTube, Vimeo sau .mp4/.webm)<input id="murl" placeholder="https://www.youtube.com/watch?v=..."></label>
+    <label class="f">Notă scurtă<input id="mnote" placeholder="Ce acoperă materialul"></label>
   </div>
-  <div id="vst"></div>
+  <div id="mst"></div>
   <div class="bar" style="justify-content:flex-end">
-    <button class="btn o" id="vcx">Renunță</button>
-    <button class="btn" id="vsv">Publică videoclipul</button>
+    <button class="btn o" id="mcx">Renunță</button>
+    <button class="btn" id="msv">Salvează</button>
   </div>
 </div></div>
 
@@ -260,16 +280,17 @@ input:focus,select:focus{outline:2px solid var(--blue);outline-offset:0}
 <script>
 const SB_URL="https://nckxfjfrcnbijdyhrnwf.supabase.co";
 const SB_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5ja3hmamZyY25iaWpkeWhybndmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3NTMxMjUsImV4cCI6MjExMzMyOTEyNX0.Ey4tkegn4trGkBu1xOmwiHmNhcH7B-sqE9NLZMrQSHk";
-const T={subiect:"Subiect",barem:"Barem",rezolvare:"Rezolvare",resurse:"Resurse",materiale:"Teorie"},ORD=["subiect","barem","rezolvare","resurse","materiale"];
+const T={subiect:"Subiect",barem:"Barem",rezolvare:"Rezolvare",resurse:"Resurse"},ORD=["subiect","barem","rezolvare","resurse"];
+const MOS_APPS=["Word","Excel","PowerPoint","Access","Outlook"];
 const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const norm=s=>String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
 const H={apikey:SB_KEY,Authorization:"Bearer "+SB_KEY};
 const ready=!SB_URL.includes("YOUR-PROJECT");
-const VID_KEY="arhiva_tic_videos_v1";
+const MAT_KEY="arhiva_tic_mos_materials_v1";
 const MAX_CANVAS_SIDE=4096;
 const MAX_CANVAS_AREA=16000000;
 const PDF_ZOOM=2;
-let exams=[],lite=[],videos=[],view="home",cur=null,curParts=[],pend=null,ctx=null,presetType=null,F={q:"",g:"",s:"",y:"",t:""};
+let exams=[],lite=[],materials=[],view="home",cur=null,curParts=[],pend=null,mFile=null,ctx=null,presetType=null,mosApp="Toate",F={q:"",g:"",s:"",y:"",t:""};
 
 async function rest(path,o={}){const r=await fetch(SB_URL+"/rest/v1/"+path,{...o,headers:{...H,"Content-Type":"application/json",...(o.headers||{})}});const t=await r.text();if(!r.ok){let m=t;try{m=JSON.parse(t).message||t}catch(e){}throw new Error(m)}return t?JSON.parse(t):null}
 async function putFile(path,blob){const r=await fetch(`${SB_URL}/storage/v1/object/tic/${path}`,{method:"POST",headers:{...H,"Content-Type":blob.type||"application/octet-stream"},body:blob});if(!r.ok)throw new Error("Încărcarea fișierului a eșuat");return `${SB_URL}/storage/v1/object/public/tic/${path}`}
@@ -292,8 +313,8 @@ async function loadAll(){
   exams=Array.isArray(exData)?exData:[];
   lite=Array.isArray(ptData)?ptData:[];
 }
-function loadVideos(){try{const raw=localStorage.getItem(VID_KEY);videos=raw?JSON.parse(raw):[]}catch(e){videos=[]}}
-function saveVideos(){localStorage.setItem(VID_KEY,JSON.stringify(videos))}
+function loadMaterials(){try{const raw=localStorage.getItem(MAT_KEY);materials=raw?JSON.parse(raw):[]}catch(e){materials=[]}}
+function saveMaterials(){localStorage.setItem(MAT_KEY,JSON.stringify(materials))}
 const eTitle=e=>`${e.stage?"Etapa "+e.stage.toLowerCase():"Etapă nespecificată"} · clasa ${e.grade||"?"}`;
 const exId=(s,g,y)=>norm([s,g,y].join("-")).replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"general";
 
@@ -315,7 +336,7 @@ function render(){
  document.querySelectorAll(".rail a[data-v]").forEach(a=>a.classList.toggle("on",a.dataset.v===view&&!cur));
  if(!ready)return $("#app").innerHTML=`<div class="msg e">Configurează <b>SB_URL</b> și <b>SB_KEY</b>.</div>`;
  if(cur)return showExam();
- if(view==="edu")return edu();
+ if(view==="mat")return matView();
  return view==="home"?home():archive();
 }
 
@@ -326,32 +347,31 @@ function home(){
   ["02","barem","Bareme","Punctaje și criterii de evaluare"],
   ["03","rezolvare","Rezolvări","Soluții complete sau pe un singur exercițiu"],
   ["04","resurse","Resurse (.zip)","Fișiere de lucru necesare rezolvării"],
-  ["05","materiale","Teorie & Video","Lecții video și materiale explicative"]
+  ["05","mat","Materiale MOS","Word, Excel, PowerPoint, Access, Outlook"]
  ];
  $("#app").innerHTML=`
   <div class="mast">
     <div>
       <div class="k">Clasele IX–XII</div>
       <h1>Olimpiada de TIC</h1>
-      <p>Subiecte, bareme, rezolvări, resurse ZIP și lecții video.</p>
+      <p>Subiecte, bareme, rezolvări, resurse ZIP și materiale MOS.</p>
     </div>
     <div class="mast-act">
       <button class="btn" data-go="arh">Vezi edițiile</button>
-      <button class="btn o" onclick="openM()">Încarcă PDF / ZIP</button>
     </div>
   </div>
   <div class="ledger">
     <div><b>${exams.length}</b><span>Ediții</span></div>
     <div><b>${lite.length}</b><span>Fișiere</span></div>
     <div><b>${n("resurse")}</b><span>Resurse ZIP</span></div>
-    <div><b>${yrs.size}</b><span>Ani</span></div>
+    <div><b>${materials.length}</b><span>Materiale MOS</span></div>
   </div>
   <div class="idx-head"><h2>Secțiuni</h2><span>click pentru filtrare</span></div>
   <div class="idx">
-    ${Q.map(([c,k,l,d])=>`<div class="idx-row" data-t="${k}"><span class="code">${c}</span><strong>${l}</strong><span class="desc">${d}</span><span class="cnt">${k==="materiale"?videos.length+" clipuri":n(k)+" fișiere"}</span></div>`).join("")}
+    ${Q.map(([c,k,l,d])=>`<div class="idx-row" data-t="${k}"><span class="code">${c}</span><strong>${l}</strong><span class="desc">${d}</span><span class="cnt">${k==="mat"?materials.length+" materiale":n(k)+" fișiere"}</span></div>`).join("")}
   </div>`;
  document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{view=b.dataset.go;render()});
- document.querySelectorAll(".idx-row").forEach(r=>r.onclick=()=>{if(r.dataset.t==="materiale"){view="edu"}else{F.t=r.dataset.t;view="arh"}render()});
+ document.querySelectorAll(".idx-row").forEach(r=>r.onclick=()=>{if(r.dataset.t==="mat"){view="mat"}else{F.t=r.dataset.t;view="arh"}render()});
 }
 
 function archive(){
@@ -364,7 +384,6 @@ function archive(){
       <h1>Ediții</h1>
       <p>${r.length} ${r.length===1?"ediție":"ediții"}.</p>
     </div>
-    <div class="mast-act"><button class="btn s" onclick="openM()">+ Încarcă PDF / ZIP</button></div>
   </div>
   <div class="filters">
     <input id="q" type="search" placeholder="Caută etapă, clasă, an" value="${esc(F.q)}">
@@ -386,58 +405,98 @@ function archive(){
           <span class="${has("resurse")?"ok":""}">Resurse</span>
         </div>
       </div>`;
-    }).join(""):`<div class="row"><div></div><div><h3>Nimic găsit</h3><div class="meta">Ajustează filtrele sau încarcă un PDF/ZIP.</div></div><div></div></div>`}
+    }).join(""):`<div class="row"><div></div><div><h3>Nimic găsit</h3><div class="meta">Ajustează filtrele sau folosește „+ Încarcă”.</div></div><div></div></div>`}
   </div>`;
  $("#q").oninput=e=>{F.q=e.target.value;const p=e.target.selectionStart;render();const q=$("#q");q.focus();q.setSelectionRange(p,p)};
  ["g","s","y","t"].forEach(k=>$("#f"+k).onchange=e=>{F[k]=e.target.value;render()});
  document.querySelectorAll(".row[data-id]").forEach(c=>c.onclick=()=>open(c.dataset.id));
 }
 
-function edu(){
+function matView(){
+ const list=mosApp==="Toate"?materials:materials.filter(x=>x.app===mosApp);
  $("#app").innerHTML=`
   <div class="mast">
     <div>
-      <div class="k">Teorie</div>
-      <h1>Videoclipuri educative</h1>
-      <p>Lecții video pentru pregătirea la TIC.</p>
+      <div class="k">Aplicații MOS</div>
+      <h1>Materiale</h1>
+      <p>PDF, ZIP și videoclipuri pe aplicații.</p>
     </div>
-    <div class="mast-act"><button class="btn s" id="openVid">+ Adaugă videoclip</button></div>
+    <div class="mast-act"><button class="btn s" id="openMat">+ Adaugă material</button></div>
   </div>
-  <div class="vid-grid">
-    ${videos.length?videos.map(v=>{
-      const em=toEmbedUrl(v.url);
-      const media=em?.kind==="iframe"
-        ?`<iframe src="${esc(em.src)}" loading="lazy" allowfullscreen></iframe>`
+  <div class="tabs">
+    ${["Toate",...MOS_APPS].map(a=>`<button class="tab ${mosApp===a?"on":""}" data-app="${esc(a)}">${esc(a)}</button>`).join("")}
+  </div>
+  <div class="mat-grid">
+    ${list.length?list.map(v=>{
+      const em=v.url?toEmbedUrl(v.url):null;
+      const visual=em?.kind==="iframe"
+        ?`<div class="mat-frame"><iframe src="${esc(em.src)}" loading="lazy" allowfullscreen></iframe></div>`
         :em?.kind==="video"
-        ?`<video src="${esc(em.src)}" controls preload="metadata"></video>`
-        :`<div style="display:grid;place-items:center;height:100%;color:#fff;font-size:13px;padding:12px;text-align:center"><a href="${esc(v.url)}" target="_blank" rel="noopener" style="text-decoration:underline">Deschide linkul video</a></div>`;
-      return `<article class="vid-card">
-        <div class="vid-frame">${media}</div>
-        <div class="vid-body">
-          <div class="vid-meta">${esc(v.tag||"TIC")}${v.grade?" · Clasa "+esc(v.grade):""}</div>
+        ?`<div class="mat-frame"><video src="${esc(em.src)}" controls preload="metadata"></video></div>`
+        :`<div class="mat-doc"><span class="mat-meta">${esc(v.fileName||"Material")}</span><span style="font-size:13px;color:var(--ink2)">Fișier atașat</span></div>`;
+      return `<article class="mat-card">
+        ${visual}
+        <div class="mat-body">
+          <div class="mat-meta">${esc(v.app||"MOS")}${v.grade?" · Clasa "+esc(v.grade):""}</div>
           <h3>${esc(v.title)}</h3>
           ${v.note?`<p>${esc(v.note)}</p>`:""}
-          <div class="vid-act">
-            <a class="btn s o" href="${esc(v.url)}" target="_blank" rel="noopener">Sursă</a>
-            <button class="btn s o" onclick="delVid('${esc(v.id)}')">Șterge</button>
+          <div class="mat-act">
+            <div class="bar">
+              ${v.url?`<a class="btn s o" href="${esc(v.url)}" target="_blank" rel="noopener">Deschide</a>`:""}
+              ${v.fileUrl?`<a class="btn s" href="${esc(v.fileUrl)}" target="_blank" rel="noopener">${esc(v.fileName||"Fișier")}</a>`:""}
+            </div>
+            <button class="btn s o" onclick="delMat('${esc(v.id)}')" ${$("#pw").value?"":"hidden"}>Șterge</button>
           </div>
         </div>
       </article>`;
-    }).join(""):`<div class="msg" style="grid-column:1/-1">Nu există încă videoclipuri. Apasă „+ Adaugă videoclip” pentru a adăuga primul material.</div>`}
+    }).join(""):`<div class="msg" style="grid-column:1/-1">Nu există materiale în această categorie.</div>`}
   </div>`;
- $("#openVid").onclick=()=>$("#vm").hidden=false;
+ $("#openMat").onclick=()=>{
+  mFile=null;$("#mfi").value="";$("#mti").value="";$("#murl").value="";$("#mnote").value="";$("#mst").innerHTML="";
+  $("#mapp").value=mosApp==="Toate"?"Word":mosApp;
+  $("#mm").hidden=false;
+ };
+ document.querySelectorAll(".tab[data-app]").forEach(t=>t.onclick=()=>{mosApp=t.dataset.app;matView()});
 }
 
-window.delVid=function(id){videos=videos.filter(v=>v.id!==id);saveVideos();edu()};
-$("#vcx").onclick=()=>$("#vm").hidden=true;
-$("#vm").onclick=e=>{if(e.target===$("#vm"))$("#vm").hidden=true};
-$("#vsv").onclick=()=>{
-  const title=$("#vti").value.trim(),url=$("#vurl").value.trim(),tag=$("#vtag").value.trim()||"TIC",grade=$("#vgr").value,note=$("#vnote").value.trim();
-  if(!title||!url){$("#vst").innerHTML='<div class="msg e">Completează titlul și linkul video.</div>';return}
-  if(!toEmbedUrl(url)&&!/^https?:\/\//i.test(url)){$("#vst").innerHTML='<div class="msg e">Link invalid.</div>';return}
-  videos.unshift({id:"v"+Date.now(),title,url,tag,grade,note});saveVideos();
-  $("#vti").value=$("#vurl").value=$("#vtag").value=$("#vnote").value="";$("#vst").innerHTML="";$("#vm").hidden=true;
-  view="edu";cur=null;render();
+window.delMat=async function(id){
+  if(!$("#pw").value)return;
+  const item=materials.find(x=>x.id===id);
+  const p=storagePathFromUrl(item?.fileUrl);
+  if(p){try{await removeStoragePaths([p])}catch(e){}}
+  materials=materials.filter(x=>x.id!==id);
+  saveMaterials();
+  matView();
+};
+
+$("#mcx").onclick=()=>$("#mm").hidden=true;
+$("#mm").onclick=e=>{if(e.target===$("#mm"))$("#mm").hidden=true};
+$("#mdz").onclick=()=>$("#mfi").click();
+["dragover","dragenter"].forEach(n=>$("#mdz").addEventListener(n,e=>{e.preventDefault();$("#mdz").classList.add("dz")}));
+["dragleave","drop"].forEach(n=>$("#mdz").addEventListener(n,e=>{e.preventDefault();$("#mdz").classList.remove("dz")}));
+$("#mdz").addEventListener("drop",e=>{if(e.dataTransfer.files[0]){mFile=e.dataTransfer.files[0];$("#mst").innerHTML=`<div class="msg">Fișier: <b>${esc(mFile.name)}</b></div>`}});
+$("#mfi").onchange=e=>{mFile=e.target.files[0]||null;if(mFile)$("#mst").innerHTML=`<div class="msg">Fișier: <b>${esc(mFile.name)}</b></div>`};
+
+$("#msv").onclick=async()=>{
+  const title=$("#mti").value.trim(),app=$("#mapp").value,grade=$("#mgr").value,url=$("#murl").value.trim(),note=$("#mnote").value.trim();
+  if(!title&&!mFile&&!url){$("#mst").innerHTML='<div class="msg e">Adaugă titlu, fișier sau link video.</div>';return}
+  const b=$("#msv");b.disabled=true;b.textContent="Salvez…";
+  try{
+    let fileUrl="",fileName="";
+    if(mFile){
+      fileName=mFile.name;
+      fileUrl=await putFile(`mos/${Date.now()}-${norm(mFile.name).replace(/[^a-z0-9._-]+/g,"-")}`,mFile);
+    }
+    materials.unshift({
+      id:"m"+Date.now(),
+      title:title||fileName||app,
+      app,grade,url,note,fileUrl,fileName
+    });
+    saveMaterials();
+    $("#mm").hidden=true;
+    mosApp=app;view="mat";cur=null;render();
+  }catch(err){$("#mst").innerHTML=`<div class="msg e">${esc(err.message)}</div>`}
+  b.disabled=false;b.textContent="Salvează";
 };
 
 async function open(id){cur=exams.find(e=>e.id===id)||null;curParts=[];scrollTo(0,0);render();if(!cur)return;try{const pts=await rest(`parts?exam_id=eq.${encodeURIComponent(id)}&select=*&order=created_at`);curParts=Array.isArray(pts)?pts:[]}catch(e){}render()}
@@ -493,8 +552,8 @@ function showExam(){
     <h1>${esc(eTitle(e))}, ${esc(e.year||"")}</h1>
     <div class="bar">
       <button class="btn" id="zip">Descarcă ZIP</button>
-      <button class="btn o" id="add">Adaugă completare</button>
-      <button class="btn o s" id="dx">Șterge ediția</button>
+      <button class="btn o" id="add">+ Încarcă</button>
+      <button class="btn o s" id="dx" ${$("#pw").value?"":"hidden"}>Șterge ediția</button>
     </div>
   </div>
   <div class="cov">
@@ -510,14 +569,12 @@ function showExam(){
     </div>
     <div class="res-list">
       ${resParts.map(r=>`<a class="btn s" href="${esc(r.orig_url)}" target="_blank" rel="noopener">${esc(r.orig_name||"resurse.zip")}</a>`).join("")}
-      <button class="btn s o" id="addRes">+ Încarcă resurse.zip</button>
     </div>
   </div>
   <div id="msg"></div>
-  ${docParts.length?ORD.filter(t=>t!=="resurse").map(t=>{const L=docParts.filter(p=>p.type===t);return L.length?`<div class="sec">${T[t]==="Teorie"?"Teorie asociată":T[t]}</div>`+L.map(partHtml).join(""):""}).join(""):'<div class="msg">Niciun PDF încărcat încă.</div>'}`;
+  ${docParts.length?ORD.filter(t=>t!=="resurse").map(t=>{const L=docParts.filter(p=>p.type===t);return L.length?`<div class="sec">${T[t]}</div>`+L.map(partHtml).join(""):""}).join(""):'<div class="msg">Niciun PDF încărcat încă.</div>'}`;
  $("#bk").onclick=()=>{cur=null;render()};
  $("#add").onclick=()=>openM(e);
- $("#addRes").onclick=()=>openM(e,"resurse");
  $("#zip").onclick=()=>zip(e,P);
  $("#dx").onclick=()=>admDeleteExam(e,P);
  P.forEach(p=>{
@@ -533,7 +590,7 @@ function partHtml(p){
   <div class="ph"><b>${p.ex?"Ex. "+esc(p.ex)+" · ":""}${esc(p.title||T[p.type])}</b>
     <span class="bar">
       ${hasPdf?`<button class="btn s" id="d${p.id}">PDF original</button>`:""}
-      <button class="btn o s" id="r${p.id}">Șterge</button>
+      <button class="btn o s" id="r${p.id}" ${$("#pw").value?"":"hidden"}>Șterge</button>
     </span>
   </div>
   <div class="pg">
@@ -546,24 +603,27 @@ function partHtml(p){
 }
 
 async function admDeletePart(p){
+  const pw=$("#pw").value;if(!pw)return;
   try{
     const paths=[storagePathFromUrl(p.orig_url),...(p.page_urls||[]).map(storagePathFromUrl)].filter(Boolean);
     if(paths.length)await removeStoragePaths(paths);
-    await rest("rpc/admin_delete_part",{method:"POST",body:JSON.stringify({p_id:p.id})});
+    await rest("rpc/admin_delete_part",{method:"POST",body:JSON.stringify({p_id:p.id,pw})});
     await loadAll();
     if(cur)await open(cur.id);
     else render();
-  }catch(err){$("#msg").innerHTML=`<div class="msg e">${esc(err.message)}</div>`}
+  }catch(err){$("#msg").innerHTML=`<div class="msg e">${esc(/parol/i.test(err.message)?"Parolă greșită.":err.message)}</div>`}
 }
 
 async function admDeleteExam(e,P){
+  const pw=$("#pw").value;if(!pw)return;
   try{
     const allPaths=(P||[]).flatMap(p=>[storagePathFromUrl(p.orig_url),...(p.page_urls||[]).map(storagePathFromUrl)]).filter(Boolean);
     if(allPaths.length)await removeStoragePaths(allPaths);
-    await rest("rpc/admin_delete_exam",{method:"POST",body:JSON.stringify({p_id:e.id})});
+    await rest("rpc/admin_delete_exam",{method:"POST",body:JSON.stringify({p_id:e.id,pw})});
     cur=null;await loadAll();render();
-  }catch(err){$("#msg").innerHTML=`<div class="msg e">${esc(err.message)}</div>`}
+  }catch(err){$("#msg").innerHTML=`<div class="msg e">${esc(/parol/i.test(err.message)?"Parolă greșită.":err.message)}</div>`}
 }
+$("#pw").oninput=()=>render();
 
 async function zip(e,P){const b=$("#zip");b.disabled=true;b.textContent="Pregătesc…";
  try{const z=new JSZip();
@@ -584,8 +644,8 @@ async function zip(e,P){const b=$("#zip");b.disabled=true;b.textContent="Pregăt
 const KW=["informatic","algoritm","program","pascal","c++","python","word","excel","powerpoint","access","baza de date","baze de date","sql","html","css","javascript","retea","internet","olimpiad","calculator","foaie de calcul","prezentare","formul","tabel","macheta","slide","stil","fisier","variabil","interogar","document","grafic","cerint","punctaj","barem","subiect","resurse"];
 function analyze(text,name){const t=norm(name+" "+text.slice(0,10000)),hits=KW.filter(k=>t.includes(k)).length,c=r=>(t.match(r)||[]).length;
  const isZip=/\.zip$/i.test(name);
- const sc={barem:c(/barem|punctaj/g),rezolvare:c(/rezolvar|solutie|solutii/g),subiect:c(/subiect|cerinta|se cere|timp de lucru/g),materiale:c(/curs|tutorial|lectie|teorie/g)};
- let type=isZip?"resurse":"materiale",b=0;
+ const sc={barem:c(/barem|punctaj/g),rezolvare:c(/rezolvar|solutie|solutii/g),subiect:c(/subiect|cerinta|se cere|timp de lucru/g)};
+ let type=isZip?"resurse":"subiect",b=0;
  if(!isZip){for(const k in sc)if(sc[k]>b){b=sc[k];type=k}}
  let stage="";for(const [r,v] of [[/interjudet/,"Interjudețeană"],[/judetean/,"Județeană"],[/nationala/,"Națională"],[/locala/,"Locală"]])if(r.test(t)){stage=v;break}
  const g=t.match(/clas(?:a|ele)?\s*(?:a\s*)?(xii|xi|ix|x)\b/),R={ix:"IX",x:"X",xi:"XI",xii:"XII"},ys=t.match(/\b20[12]\d\b/g)||[];
@@ -651,7 +711,7 @@ $("#sv").onclick=async()=>{
 
 document.querySelectorAll(".rail a[data-v]").forEach(a=>a.onclick=()=>{cur=null;view=a.dataset.v;render()});
 $("#home").onclick=()=>{cur=null;view="home";render()};
-async function boot(){loadVideos();try{await loadAll()}catch(err){console.error(err)}render()}
+async function boot(){loadMaterials();try{await loadAll()}catch(err){console.error(err)}render()}
 boot();
 </script>
 </body>
