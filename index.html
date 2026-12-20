@@ -221,13 +221,15 @@ input:focus,select:focus{outline:2px solid var(--blue);outline-offset:0}
     <a data-v="edu">Teorie &amp; Video</a>
     <a id="up">+ Încarcă PDF / ZIP</a>
     <div class="rail-foot">
+      <label for="pw">Parolă ștergere</label>
+      <input id="pw" type="password" placeholder="doar pentru retragere">
       <div class="srv">Supabase activ</div>
     </div>
   </aside>
   <main class="page"><div id="app"></div></main>
 </div>
 
-<!-- Modal Încărcare PDF / Resurse ZIP -->
+<!-- Modal Încarcare PDF / Resurse ZIP -->
 <div class="modal" id="m" hidden><div class="box">
   <h2>Încarcă document sau resurse</h2>
   <p style="color:var(--ink2);margin:0;font-size:14px">PDF cu subiect, barem, rezolvare sau teorie ori arhivă <b>resurse.zip</b> pentru rezolvarea subiectului.</p>
@@ -279,7 +281,7 @@ const VID_KEY="arhiva_tic_videos_v1";
 const MAX_CANVAS_SIDE=4096;
 const MAX_CANVAS_AREA=16000000;
 const PDF_ZOOM=2;
-let exams=[],lite=[],videos=[],view="home",cur=null,curParts=[],pend=null,ctx=null,F={q:"",g:"",s:"",y:"",t:""};
+let exams=[],lite=[],videos=[],view="home",cur=null,curParts=[],pend=null,ctx=null,presetType=null,F={q:"",g:"",s:"",y:"",t:""};
 
 async function rest(path,o={}){const r=await fetch(SB_URL+"/rest/v1/"+path,{...o,headers:{...H,"Content-Type":"application/json",...(o.headers||{})}});const t=await r.text();if(!r.ok){let m=t;try{m=JSON.parse(t).message||t}catch(e){}throw new Error(m)}return t?JSON.parse(t):null}
 async function putFile(path,blob){const r=await fetch(`${SB_URL}/storage/v1/object/tic/${path}`,{method:"POST",headers:{...H,"Content-Type":blob.type||"application/octet-stream"},body:blob});if(!r.ok)throw new Error("Încărcarea fișierului a eșuat");return `${SB_URL}/storage/v1/object/public/tic/${path}`}
@@ -294,7 +296,14 @@ async function removeStoragePaths(paths){
   });
   if(!r.ok){const t=await r.text();throw new Error(t||"Ștergerea din Storage a eșuat")}
 }
-async function loadAll(){exams=await rest("exams?select=*&order=year.desc");lite=await rest("parts?select=id,exam_id,type,ex")}
+async function loadAll(){
+  const [exData,ptData]=await Promise.all([
+    rest("exams?select=*&order=year.desc"),
+    rest("parts?select=id,exam_id,type,ex")
+  ]);
+  exams=Array.isArray(exData)?exData:[];
+  lite=Array.isArray(ptData)?ptData:[];
+}
 function loadVideos(){try{const raw=localStorage.getItem(VID_KEY);videos=raw?JSON.parse(raw):[]}catch(e){videos=[]}}
 function saveVideos(){localStorage.setItem(VID_KEY,JSON.stringify(videos))}
 const eTitle=e=>`${e.stage?"Etapa "+e.stage.toLowerCase():"Etapă nespecificată"} · clasa ${e.grade||"?"}`;
@@ -336,7 +345,7 @@ function home(){
     <div>
       <div class="k">Clasele IX–XII</div>
       <h1>Olimpiada de TIC</h1>
-      <p>Subiecte, bareme, rezolvări, resurse ZIP, videoclipuri etc.</p>
+      <p>Subiecte, bareme, rezolvări, resurse ZIP și lecții video.</p>
     </div>
     <div class="mast-act">
       <button class="btn" data-go="arh">Vezi edițiile</button>
@@ -353,7 +362,10 @@ function home(){
   <div class="idx">
     ${Q.map(([c,k,l,d])=>`<div class="idx-row" data-t="${k}"><span class="code">${c}</span><strong>${l}</strong><span class="desc">${d}</span><span class="cnt">${k==="materiale"?videos.length+" clipuri":n(k)+" fișiere"}</span></div>`).join("")}
   </div>
-  `;
+  <div class="note-strip">
+    <p>Poți atașa <b>resurse.zip</b> direct pe ediție sau rezolvarea unui singur exercițiu.</p>
+    <a class="btn s o" data-go="edu">Teorie &amp; Video →</a>
+  </div>`;
  document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{view=b.dataset.go;render()});
  document.querySelectorAll(".idx-row").forEach(r=>r.onclick=()=>{if(r.dataset.t==="materiale"){view="edu"}else{F.t=r.dataset.t;view="arh"}render()});
 }
@@ -403,7 +415,7 @@ function edu(){
     <div>
       <div class="k">Teorie</div>
       <h1>Videoclipuri educative</h1>
-      <p>Lecții video adăugate de comunitate pentru pregătirea la TIC.</p>
+      <p>Lecții video pentru pregătirea la TIC.</p>
     </div>
     <div class="mast-act"><button class="btn s" id="openVid">+ Adaugă videoclip</button></div>
   </div>
@@ -444,7 +456,7 @@ $("#vsv").onclick=()=>{
   view="edu";cur=null;render();
 };
 
-async function open(id){cur=exams.find(e=>e.id===id);curParts=[];scrollTo(0,0);render();try{curParts=await rest(`parts?exam_id=eq.${encodeURIComponent(id)}&select=*&order=created_at`)}catch(e){}render()}
+async function open(id){cur=exams.find(e=>e.id===id)||null;curParts=[];scrollTo(0,0);render();if(!cur)return;try{const pts=await rest(`parts?exam_id=eq.${encodeURIComponent(id)}&select=*&order=created_at`);curParts=Array.isArray(pts)?pts:[]}catch(e){}render()}
 
 function computePdfScale(page,desiredScale=4){
   const base=page.getViewport({scale:1});
@@ -474,6 +486,7 @@ async function renderVectorPdfIntoStage(part){
       canvas.style.width=`${Math.round(vp.width/dpr)}px`;canvas.style.maxWidth="100%";
       const ctx2d=canvas.getContext("2d",{alpha:false});
       ctx2d.imageSmoothingEnabled=true;ctx2d.imageSmoothingQuality="high";
+      ctx2d.fillStyle="#fff";ctx2d.fillRect(0,0,canvas.width,canvas.height);
       await page.render({canvasContext:ctx2d,viewport:vp,intent:"display"}).promise;
       stg.appendChild(canvas);
     }
@@ -548,15 +561,16 @@ function partHtml(p){
  </div>`;
 }
 
-const boot0=()=>loadAll().then(()=>{});
 async function admDeletePart(p){
   const pw=$("#pw").value;if(!pw)return;
   try{
     const paths=[storagePathFromUrl(p.orig_url),...(p.page_urls||[]).map(storagePathFromUrl)].filter(Boolean);
     if(paths.length)await removeStoragePaths(paths);
     await rest("rpc/admin_delete_part",{method:"POST",body:JSON.stringify({p_id:p.id,pw})});
-    await open(cur.id);await boot0();
-  }catch(e){$("#msg").innerHTML=`<div class="msg e">${esc(/parol/i.test(e.message)?"Parolă greșită.":e.message)}</div>`}
+    await loadAll();
+    if(cur)await open(cur.id);
+    else render();
+  }catch(err){$("#msg").innerHTML=`<div class="msg e">${esc(/parol/i.test(err.message)?"Parolă greșită.":err.message)}</div>`}
 }
 async function admDeleteExam(e,P){
   const pw=$("#pw").value;if(!pw)return;
@@ -565,7 +579,7 @@ async function admDeleteExam(e,P){
     if(allPaths.length)await removeStoragePaths(allPaths);
     await rest("rpc/admin_delete_exam",{method:"POST",body:JSON.stringify({p_id:e.id,pw})});
     cur=null;await loadAll();render();
-  }catch(e){$("#msg").innerHTML=`<div class="msg e">${esc(/parol/i.test(e.message)?"Parolă greșită.":e.message)}</div>`}
+  }catch(err){$("#msg").innerHTML=`<div class="msg e">${esc(/parol/i.test(err.message)?"Parolă greșită.":err.message)}</div>`}
 }
 $("#pw").oninput=()=>render();
 
@@ -606,7 +620,6 @@ async function readPdf(f,cb){pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdn
  return{pages,text}}
 
 const M=$("#m");
-let presetType=null;
 window.openM=function(e,forceType=null){if(!ready){alert("Configurează mai întâi Supabase.");return}ctx=e||null;presetType=forceType;$("#fi").value="";$("#st").innerHTML="";$("#fm").hidden=true;$("#pr").hidden=true;$("#cb").hidden=false;pend=null;M.hidden=false};
 $("#up").onclick=()=>openM(cur);$("#cx").onclick=$("#cx2").onclick=()=>M.hidden=true;M.onclick=e=>{if(e.target===M)M.hidden=true};
 $("#dz").onclick=()=>$("#fi").click();
@@ -656,7 +669,7 @@ $("#sv").onclick=async()=>{
 
 document.querySelectorAll(".rail a[data-v]").forEach(a=>a.onclick=()=>{cur=null;view=a.dataset.v;render()});
 $("#home").onclick=()=>{cur=null;view="home";render()};
-async function boot(){loadVideos();try{await loadAll()}catch(e){}render()}
+async function boot(){loadVideos();try{await loadAll()}catch(err){console.error(err)}render()}
 boot();
 </script>
 </body>
