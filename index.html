@@ -165,6 +165,7 @@ body.adm-on .top{border-bottom-color:var(--red)}body.adm-on .vc,body.adm-on .par
     <label class="f">Titlu<input id="ti"></label>
     <label>Tip<select id="ty"><option value="subiect">Subiect</option><option value="barem">Barem</option><option value="rezolvare">Rezolvare</option><option value="resurse">Resurse</option></select></label>
     <label>Exercițiu (gol = tot fișierul)<input id="ex" inputmode="numeric" placeholder="ex: 2"></label>
+    <label class="f">Credite: cine a rezolvat (opțional)<input id="cr" maxlength="250" placeholder="Ex: Ion Popescu, Maria Ionescu"></label>
     <label>Etapa<select id="se"><option value="">–</option><option>Locală</option><option>Județeană</option><option>Națională</option><option>Interjudețeană</option></select></label>
     <label>Clasa<select id="gr"><option value="">–</option><option>IX</option><option>X</option><option>XI</option><option>XII</option></select></label>
     <label>Anul<input id="yr" type="number" min="2000" max="2040"></label>
@@ -203,7 +204,7 @@ const uid=()=>{if(window.crypto&&crypto.randomUUID)return crypto.randomUUID();co
 const H={apikey:SB_KEY,Authorization:"Bearer "+SB_KEY};
 pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
 const MAXS=4096,MAXA=16000000;
-let exams=[],lite=[],materials=[],view="home",cur=null,curParts=[],pend=null,mFile=null,ctx=null,mosApp="Toate",editId=null,admOk=false,admT,rvTok=0,loadErr="";
+let exams=[],lite=[],materials=[],view="home",cur=null,curParts=[],pend=null,mFile=null,ctx=null,mosApp="Toate",editId=null,editPart=null,admOk=false,admT,rvTok=0,loadErr="";
 let F={q:"",g:"",s:"",y:"",t:"",d:""};
 const isAdm=()=>admOk;
 /* Starea paginii (secțiune, ediție, filtre, derulare) rămâne la reîncărcare. */
@@ -355,17 +356,18 @@ async function renderPdf(part,tok){const stg=document.getElementById("stg"+part.
 
 const isPdf=p=>/\.pdf$/i.test(p.orig_name||p.orig_url||"");
 function showExam(){const e=cur,P=[...curParts].sort((a,b)=>ORD.indexOf(a.type)-ORD.indexOf(b.type)||(+a.ex||0)-(+b.ex||0));rvTok++;const tok=rvTok;
- const res=P.filter(p=>isRes(p.type)&&p.orig_url),docs=P.filter(p=>!isRes(p.type)),sol=[...new Set(P.filter(p=>p.type==="rezolvare"&&p.ex).map(p=>+p.ex))].sort((a,b)=>a-b),full=P.some(p=>p.type==="rezolvare"&&!p.ex),has=t=>P.some(p=>p.type===t);
+ const res=P.filter(p=>isRes(p.type)&&p.orig_url),docs=P.filter(p=>!isRes(p.type)),sol=[...new Set(P.filter(p=>p.type==="rezolvare"&&p.ex).map(p=>+p.ex))].sort((a,b)=>a-b),full=P.some(p=>p.type==="rezolvare"&&!p.ex),has=t=>P.some(p=>p.type===t),names=[...new Set(P.flatMap(p=>String(p.credits||"").split(/[,;]+/).map(x=>x.trim()).filter(Boolean)))];
  $("#app").innerHTML=`<div class="crumb"><a id="bk">Ediții</a> / ${esc(e.year||"")}</div>
   <div class="eh"><h1>${esc(eTitle(e))}, ${esc(e.year||"")}</h1><div class="bar"><button class="btn" id="zip">Descarcă tot (ZIP)</button><button class="btn o" id="add">Încarcă</button></div></div>
   <div class="cov"><span>Subiect: <b class="${has("subiect")?"ok":"no"}">${has("subiect")?"da":"lipsă"}</b></span><span>Barem: <b class="${has("barem")?"ok":"no"}">${has("barem")?"da":"lipsă"}</b></span>
-  <span>Rezolvări: <b class="${full||sol.length?"ok":"no"}">${full?"complete":sol.length?"ex. "+sol.join(", "):"lipsă"}</b></span><span>Resurse: <b class="${res.length?"ok":"no"}">${res.length?res.length+(res.length===1?" fișier":" fișiere"):"lipsă"}</b></span></div>
-  <div class="res-box"><div><b>Resurse</b><div style="font-size:14px">${res.length?"":"Nimic încărcat."}</div></div><div class="bar">${res.map(r=>`<a class="btn s o" href="${esc(r.orig_url)}" target="_blank" rel="noopener">${esc(r.orig_name||"resurse.zip")}</a>${isAdm()?`<button class="btn s o" data-rr="${r.id}">Șterge</button>`:""}`).join("")}</div></div>
+  <span>Rezolvări: <b class="${full||sol.length?"ok":"no"}">${full?"complete":sol.length?"ex. "+sol.join(", "):"lipsă"}</b></span><span>Resurse: <b class="${res.length?"ok":"no"}">${res.length?res.length+(res.length===1?" fișier":" fișiere"):"lipsă"}</b></span>${names.length?`<span>Credite: <b class="ok">${names.map(esc).join(", ")}</b></span>`:""}</div>
+  <div class="res-box"><div><b>Resurse</b><div style="font-size:14px">${res.length?"":"Nimic încărcat."}</div></div><div class="bar">${res.map(r=>`<a class="btn s o" href="${esc(r.orig_url)}" target="_blank" rel="noopener">${esc(r.orig_name||"resurse.zip")}</a>${isAdm()?`<button class="btn s o" data-ep="${r.id}">Editează</button><button class="btn s o" data-rr="${r.id}">Șterge</button>`:""}`).join("")}</div></div>
   <div id="msg"></div>${docs.length?["subiect","barem","rezolvare","materiale"].map(t=>{const L=docs.filter(p=>p.type===t);return L.length?`<div class="sec">${T[t]}</div>`+L.map(partHtml).join(""):""}).join(""):'<div class="empty"><b>Niciun PDF încă</b>Apasă „Încarcă” ca să adaugi subiectul.</div>'}`;
  $("#bk").onclick=()=>{cur=null;rvTok++;render()};$("#add").onclick=()=>openM(e);$("#zip").onclick=()=>zip(e,P);
  document.querySelectorAll("[data-rr]").forEach(b=>b.onclick=()=>delPart(P.find(p=>p.id===b.dataset.rr)));
+ document.querySelectorAll("[data-ep]").forEach(b=>b.onclick=()=>openEditPart(P.find(p=>p.id===b.dataset.ep)));
  P.forEach(p=>{const d=document.getElementById("d"+p.id);if(d)d.onclick=()=>dl(p);const r=document.getElementById("r"+p.id);if(r)r.onclick=()=>delPart(p);if(!isRes(p.type)&&p.orig_url&&isPdf(p))renderPdf(p,tok)})}
-function partHtml(p){const im=p.page_urls||[],hp=Boolean(p.orig_url),fp=hp&&!isPdf(p);return `<div class="part"><div class="ph"><b>${p.ex?"Exercițiul "+esc(p.ex)+": ":""}${esc(p.title||T[p.type])}</b><span class="bar">${hp?`<button class="btn s o" id="d${p.id}">Descarcă</button>`:""}<button class="btn o s" id="r${p.id}" ${isAdm()?"":"hidden"}>Șterge</button></span></div>
+function partHtml(p){const im=p.page_urls||[],hp=Boolean(p.orig_url),fp=hp&&!isPdf(p);return `<div class="part"><div class="ph"><span><b>${p.ex?"Exercițiul "+esc(p.ex)+": ":""}${esc(p.title||T[p.type])}</b>${p.credits?`<br><small style="color:var(--soft)">${p.type==="rezolvare"?"Rezolvat de":"Credite"}: ${esc(p.credits)}</small>`:""}</span><span class="bar">${hp?`<button class="btn s o" id="d${p.id}">Descarcă</button>`:""}<button class="btn o s" data-ep="${p.id}" ${isAdm()?"":"hidden"}>Editează</button><button class="btn o s" id="r${p.id}" ${isAdm()?"":"hidden"}>Șterge</button></span></div>
  <div class="pg"><div class="pg-stage" id="stg${p.id}">${fp?`<a class="btn" href="${esc(p.orig_url)}" target="_blank" rel="noopener">Descarcă ${esc(p.orig_name||"fișier")}</a>`:hp?"":im.length?im.map((u,i)=>`<img loading="lazy" alt="Pagina ${i+1}" src="${esc(u)}">`).join(""):clean(p.html||"<p>Fără pagini afișabile.</p>")}</div></div></div>`}
 async function dl(p){try{const b=await(await fetch(p.orig_url)).blob(),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=p.orig_name||"fisier";a.click()}catch(e){window.open(p.orig_url,"_blank")}}
 async function delPart(p){if(!isAdm()||!p)return;try{await rest("rpc/admin_delete_part",{method:"POST",body:JSON.stringify({p_id:p.id,pw:$("#pw").value})});await rmPaths([pathOf(p.orig_url),...(p.page_urls||[]).map(pathOf)]);await loadAll();cur?await openExam(cur.id):render()}catch(err){$("#msg").innerHTML=`<div class="msg e">${esc(/parol/i.test(err.message)?"Parolă greșită.":err.message)}</div>`}}
@@ -391,12 +393,32 @@ function analyze(text,name){const t=norm(name+" "+text.slice(0,12000)),hits=KW.f
 async function readText(f,cb){const pdf=await pdfjsLib.getDocument({data:await f.arrayBuffer(),useSystemFonts:true}).promise,N=Math.min(pdf.numPages,10);let text="";
  for(let i=1;i<=N;i++){cb(i,N);const tc=await(await pdf.getPage(i)).getTextContent();text+=tc.items.map(x=>x.str+(x.hasEOL?"\n":" ")).join("")+"\n"}return{text,total:pdf.numPages}}
 const M=$("#m");
-function openM(e){ctx=e||null;$("#sj").value=ctx?subj(ctx):"TIC";$("#sj").disabled=!!ctx;$("#fi").value="";$("#st").innerHTML="";$("#fm").hidden=true;$("#pr").hidden=true;$("#cb").hidden=false;pend=null;M.hidden=false}
+function openEditPart(p){if(!isAdm()||!p)return;editPart=p;ctx=null;pend=null;const ex=exams.find(e=>e.id===p.exam_id)||{};
+ $("#m h2").textContent="Editează documentul";$("#m .box>p").textContent="Schimbă datele. Alege un fișier doar dacă vrei să îl înlocuiești pe cel actual.";
+ const ty=p.type==="resursa"?"resurse":p.type;if(![...$("#ty").options].some(o=>o.value===ty))$("#ty").add(new Option(T[ty]||ty,ty));
+ $("#fi").value="";$("#st").innerHTML=`<div class="msg">Fișier actual: <b>${esc(p.orig_name||"–")}</b></div>`;$("#pr").hidden=true;
+ $("#ti").value=p.title||"";$("#ty").value=ty;$("#ex").value=p.ex||"";$("#cr").value=p.credits||"";$("#se").value=ex.stage||"";$("#gr").value=ex.grade||"";$("#yr").value=ex.year||"";$("#sj").value=ex.id?subj(ex):"TIC";$("#sj").disabled=false;
+ $("#fm").hidden=false;$("#cb").hidden=false;M.hidden=false}
+async function saveEditPart(){const p=editPart,b=$("#sv");b.disabled=true;b.textContent="Se salvează…";
+ try{if(!isAdm())throw new Error("Doar adminul poate edita.");
+  const stage=$("#se").value||null,grade=$("#gr").value||null,year=Number($("#yr").value)||null,type=$("#ty").value,ex=$("#ex").value.trim()||null,title=$("#ti").value.trim()||T[type]||"Document",sj=$("#sj").value,old=exams.find(e=>e.id===p.exam_id)||{};
+  const changed=(stage||null)!==(old.stage||null)||(grade||null)!==(old.grade||null)||(year||null)!==(old.year?Number(old.year):null)||sj!==subj(old);
+  const eid=changed?exId(stage||"gen",grade||"gen",year||"0",sj):p.exam_id;
+  if(changed&&!exams.some(x=>x.id===eid))await rest("exams",{method:"POST",headers:{Prefer:"resolution=ignore-duplicates,return=minimal"},body:JSON.stringify({id:eid,stage,grade,year})});
+  let url=p.orig_url,name=p.orig_name,oldPath=null;
+  if(pend?.file){oldPath=pathOf(p.orig_url);$("#pr").hidden=false;name=pend.file.name;url=await putFile(`${eid}/${Date.now()}${(name.match(/\.[A-Za-z0-9]+$/)||[".bin"])[0].toLowerCase()}`,pend.file,v=>prog(v*100))}
+  await rest("rpc/admin_update_part",{method:"POST",body:JSON.stringify({p_id:p.id,pw:$("#pw").value,p_exam_id:eid,p_type:type,p_ex:ex,p_title:title,p_orig_url:url,p_orig_name:name,p_credits:$("#cr").value.trim().slice(0,250)})});
+  if(oldPath)await rmPaths([oldPath]);
+  editPart=null;await loadAll();M.hidden=true;cur=exams.find(x=>x.id===eid)||null;cur?await openExam(cur.id):render()}
+ catch(e){$("#st").innerHTML=`<div class="msg e">${esc(/parol/i.test(e.message)?"Parolă greșită.":e.message)}</div>`}
+ b.disabled=false;b.textContent="Salvează"}
+function openM(e){editPart=null;$("#cr").value="";$("#m h2").textContent="Încarcă în arhivă";$("#m .box>p").textContent="PDF-uri de orice dimensiune (nu există limită de pagini) sau arhive de resurse.";ctx=e||null;$("#sj").value=ctx?subj(ctx):"TIC";$("#sj").disabled=!!ctx;$("#fi").value="";$("#st").innerHTML="";$("#fm").hidden=true;$("#pr").hidden=true;$("#cb").hidden=false;pend=null;M.hidden=false}
 $("#up").onclick=()=>{if(view==="mat"&&!cur)openMat();else openM(cur)};$("#cx").onclick=$("#cx2").onclick=()=>M.hidden=true;M.onclick=e=>{if(e.target===M)M.hidden=true};$("#dz").onclick=()=>$("#fi").click();
 ["dragover","dragenter"].forEach(n=>$("#dz").addEventListener(n,e=>{e.preventDefault();$("#dz").classList.add("dz")}));["dragleave","drop"].forEach(n=>$("#dz").addEventListener(n,e=>{e.preventDefault();$("#dz").classList.remove("dz")}));
 $("#dz").addEventListener("drop",e=>{if(e.dataTransfer.files[0])pick(e.dataTransfer.files[0])});$("#fi").onchange=e=>e.target.files[0]&&pick(e.target.files[0]);
 const prog=v=>{$("#pr").hidden=false;$("#pr i").style.width=Math.max(0,Math.min(100,v))+"%"};
 async function pick(file){const st=$("#st");$("#fm").hidden=true;pend=null;
+ if(editPart){pend={file};st.innerHTML=`<div class="msg">Fișier nou: <b>${esc(file.name)}</b> (${(file.size/1048576).toFixed(1)} MB). Va înlocui fișierul actual la salvare.</div>`;$("#fm").hidden=false;return}
  if(!/\.pdf$/i.test(file.name)){const a=analyze("",file.name);pend={file,a,isZip:true};st.innerHTML=`<div class="msg">Fișier ales: <b>${esc(file.name)}</b> (${(file.size/1048576).toFixed(1)} MB). Se salvează ca resurse.</div>`;
   $("#ti").value=ctx?`Resurse, ${eTitle(ctx)}`:file.name.replace(/\.[^.]+$/,"");$("#ty").value="resurse";$("#ex").value="";$("#se").value=ctx?.stage||"";$("#gr").value=ctx?.grade||"";$("#yr").value=ctx?.year||new Date().getFullYear();$("#fm").hidden=false;$("#cb").hidden=true;return}
  st.innerHTML='<div class="msg">Verific PDF-ul…</div>';prog(5);
@@ -406,11 +428,11 @@ async function pick(file){const st=$("#st");$("#fm").hidden=true;pend=null;
  if(!noText&&!a.ok){st.innerHTML='<div class="msg e"><b>Respins.</b> Conținutul nu pare legat de informatică sau de olimpiada de TIC.</div>';return}
  pend={file,a,isZip:false};st.innerHTML=`<div class="msg">${noText?"PDF fără text selectabil. ":""}${r.total} ${r.total===1?"pagină":"pagini"}. Detectat: <b>${T[a.type]}</b>${a.stage?", "+a.stage:""}${a.grade?", clasa "+a.grade:""}${a.year?", "+a.year:""}.</div>`;
  $("#ti").value=ctx?eTitle(ctx):file.name.replace(/\.pdf$/i,"");$("#ty").value=a.type;if(!ctx)$("#sj").value=a.subj;$("#ex").value=a.ex||"";$("#se").value=ctx?.stage||a.stage||"";$("#gr").value=ctx?.grade||a.grade||"";$("#yr").value=ctx?.year||a.year||new Date().getFullYear();$("#fm").hidden=false;$("#cb").hidden=true}
-$("#sv").onclick=async()=>{if(!pend)return;const b=$("#sv");b.disabled=true;b.textContent="Se salvează…";
+$("#sv").onclick=async()=>{if(editPart)return saveEditPart();if(!pend)return;const b=$("#sv");b.disabled=true;b.textContent="Se salvează…";
  try{const stage=$("#se").value||null,grade=$("#gr").value||null,year=Number($("#yr").value)||null,type=$("#ty").value,ex=$("#ex").value.trim()||null,title=$("#ti").value.trim()||T[type],exam_id=ctx?.id||exId(stage||"gen",grade||"gen",year||"0",$("#sj").value);
   if(!ctx&&!exams.some(x=>x.id===exam_id))await rest("exams",{method:"POST",headers:{Prefer:"resolution=ignore-duplicates,return=minimal"},body:JSON.stringify({id:exam_id,stage,grade,year})});
   const stamp=Date.now(),orig_url=await putFile(`${exam_id}/${stamp}${(pend.file.name.match(/\.[A-Za-z0-9]+$/)||[".bin"])[0].toLowerCase()}`,pend.file,p=>prog(p*100));
-  await rest("parts",{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify({id:uid(),exam_id,type,ex,title,html:"",orig_url,orig_name:pend.file.name,page_urls:[]})});
+  await rest("parts",{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify({id:uid(),exam_id,type,ex,title,html:"",credits:$("#cr").value.trim().slice(0,250),orig_url,orig_name:pend.file.name,page_urls:[]})});
   await loadAll();M.hidden=true;cur=exams.find(x=>x.id===exam_id)||null;cur?await openExam(cur.id):render()}
  catch(e){$("#st").innerHTML=`<div class="msg e">${esc(e.message)}</div>`}b.disabled=false;b.textContent="Salvează"};
 
