@@ -206,6 +206,19 @@ const MAXS=4096,MAXA=16000000;
 let exams=[],lite=[],materials=[],view="home",cur=null,curParts=[],pend=null,mFile=null,ctx=null,mosApp="Toate",editId=null,admOk=false,admT,rvTok=0,loadErr="";
 let F={q:"",g:"",s:"",y:"",t:"",d:""};
 const isAdm=()=>admOk;
+/* Starea paginii (secțiune, ediție, filtre, derulare) rămâne la reîncărcare. */
+let pendingExam=null,booted=false,lastHash="",firstSync=true;
+try{const st=JSON.parse(sessionStorage.getItem("arhiva_st")||"null");if(st){F={...F,...(st.F||{})};mosApp=st.mosApp||mosApp}}catch(e){}
+(function(){const a=location.hash.replace(/^#\/?/,"").split("/");if(a[0]==="editie"&&a[1]){pendingExam=decodeURIComponent(a[1]);view="arh"}else view=a[0]==="editii"?"arh":a[0]==="materiale"?"mat":"home"})();
+const hashFor=()=>cur?"#/editie/"+encodeURIComponent(cur.id):view==="arh"?"#/editii":view==="mat"?"#/materiale":"#/acasa";
+function syncState(){try{sessionStorage.setItem("arhiva_st",JSON.stringify({F,mosApp}))}catch(e){}
+ if(!booted)return;const h=hashFor();lastHash=h;if(location.hash!==h){try{(firstSync?history.replaceState:history.pushState).call(history,null,"",h)}catch(e){location.hash=h}}firstSync=false}
+async function applyHash(){if(!booted||location.hash===lastHash)return;const a=location.hash.replace(/^#\/?/,"").split("/");cur=null;rvTok++;
+ if(a[0]==="editie"&&a[1]){view="arh";const id=decodeURIComponent(a[1]);if(exams.some(e=>e.id===id)){await openExam(id);return}}
+ else view=a[0]==="editii"?"arh":a[0]==="materiale"?"mat":"home";render()}
+addEventListener("popstate",applyHash);addEventListener("hashchange",applyHash);
+let sT;addEventListener("scroll",()=>{clearTimeout(sT);sT=setTimeout(()=>{try{sessionStorage.setItem("scr:"+location.hash,String(scrollY))}catch(e){}},150)},{passive:true});
+function restoreScroll(){let y=0;try{y=+sessionStorage.getItem("scr:"+location.hash)||0}catch(e){}if(!y)return;let n=0;const t=setInterval(()=>{scrollTo(0,y);if(Math.abs(scrollY-y)<4||++n>12)clearInterval(t)},250)}
 
 async function rest(path,o={}){const r=await fetch(SB_URL+"/rest/v1/"+path,{...o,headers:{...H,"Content-Type":"application/json",...(o.headers||{})}});const t=await r.text();if(!r.ok){let m=t;try{m=JSON.parse(t).message||t}catch(e){}throw new Error(m)}return t?JSON.parse(t):null}
 function putFile(path,blob,onp){return new Promise((ok,no)=>{const x=new XMLHttpRequest();x.open("POST",`${SB_URL}/storage/v1/object/tic/${path}`);
@@ -243,7 +256,8 @@ function startCd(){const tick=()=>{const nx=nextEv(),l=$("#cdl");if(!nx||!l){cle
  $("#cd-d").textContent=d;$("#cd-h").textContent=p(h);$("#cd-m").textContent=p(m);$("#cd-s").textContent=p(sc)};
  clearInterval(cdT);tick();cdT=setInterval(tick,1000)}
 
-function render(){clearInterval(cdT);document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("on",b.dataset.v===view&&!cur));
+function render(){renderCore();syncState()}
+function renderCore(){clearInterval(cdT);document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("on",b.dataset.v===view&&!cur));
  if(cur)showExam();else if(view==="mat")matView();else if(view==="arh")archive();else home();
  if(loadErr)$("#app").insertAdjacentHTML("afterbegin",`<div class="msg e">Nu mă pot conecta la baza de date: ${esc(loadErr)}. Verifică dacă ai rulat actualizare.sql în Supabase.</div>`)}
 const stat=e=>{const ps=lite.filter(p=>p.exam_id===e.id),h=t=>ps.some(p=>p.type===t||(t==="resurse"&&isRes(p.type)));return{ps,h}};
@@ -415,7 +429,10 @@ addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()===
 
 document.querySelectorAll(".nav button").forEach(b=>b.onclick=()=>{cur=null;rvTok++;view=b.dataset.v;render()});
 $("#home").onclick=()=>{cur=null;rvTok++;view="home";render()};
-(async()=>{render();await Promise.all([loadAll(),loadMat()]);render()})();
+(async()=>{render();if(pendingExam)$("#app").innerHTML='<div class="msg">Se încarcă ediția…</div>';
+ await Promise.all([loadAll(),loadMat()]);booted=true;
+ if(pendingExam&&exams.some(e=>e.id===pendingExam))await openExam(pendingExam);else render();
+ restoreScroll()})();
 </script>
 </body>
 </html>
