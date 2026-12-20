@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Arhiva TIC – Olimpiada de Tehnologia Informației</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Arhivă publică cu subiecte, bareme și rezolvări de la Olimpiada de TIC, pe etapă, clasă și an.">
+<meta name="description" content="Arhivă publică cu subiecte, bareme, rezolvări și videoclipuri educative pentru Olimpiada de TIC.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -30,7 +30,7 @@ button,input,select{font:inherit;color:inherit}
 
 .wrap{display:grid;grid-template-columns:236px 1fr;min-height:100vh}
 
-/* Sidebar: coloană de catalog, ca într-o bibliotecă */
+/* Sidebar */
 .rail{
   position:sticky;top:0;height:100vh;overflow:auto;
   background:var(--sheet);border-right:1px solid var(--rule);
@@ -43,9 +43,9 @@ button,input,select{font:inherit;color:inherit}
 .rail a{
   display:flex;align-items:center;justify-content:space-between;
   padding:9px 18px;font-size:14.5px;font-weight:500;color:var(--ink2);
-  border-left:3px solid transparent;cursor:pointer;
+  border-left:3px solid transparent;cursor:pointer;transition:.12s;
 }
-.rail a:hover{color:var(--ink);background:rgba(22,88,184,.05)}
+.rail a:hover{color:var(--ink);background:rgba(22,88,184,.06)}
 .rail a.on{color:var(--blue-deep);background:var(--blue-wash);border-left-color:var(--blue);font-weight:600}
 .rail-foot{margin-top:auto;padding:14px 18px 0;border-top:1px solid var(--rule);font-size:12.5px;color:var(--ink2)}
 .rail-foot input{width:100%;padding:7px 10px;margin-top:6px;background:#fff;border:1px solid var(--rule2);border-radius:4px;font-size:13px}
@@ -58,7 +58,7 @@ button,input,select{font:inherit;color:inherit}
 .btn{
   display:inline-flex;align-items:center;gap:6px;
   padding:8px 14px;border-radius:4px;border:1px solid var(--blue);
-  background:var(--blue);color:#fff;font-size:14px;font-weight:600;cursor:pointer;
+  background:var(--blue);color:#fff;font-size:14px;font-weight:600;cursor:pointer;transition:.12s;
 }
 .btn:hover{background:var(--blue-deep);border-color:var(--blue-deep)}
 .btn.o{background:#fff;color:var(--blue-deep);border-color:var(--rule2)}
@@ -66,34 +66,35 @@ button,input,select{font:inherit;color:inherit}
 .btn.s{padding:5px 10px;font-size:13px}
 .btn:disabled{opacity:.5;cursor:default}
 
-/* Antet editorial simplu (fără banner-cutie albastru, fără ilustrații) */
+/* Antet editorial */
 .mast{
   display:grid;grid-template-columns:1fr auto;gap:24px;align-items:end;
-  padding-bottom:20px;border-bottom:2px solid var(--blue-deep);margin-bottom:18px;
+  padding:18px 22px;background:linear-gradient(90deg,#fff 0%,var(--sheet) 100%);
+  border:1px solid var(--rule);border-left:4px solid var(--blue);border-radius:4px;margin-bottom:18px;
 }
 .mast .k{font:500 11px "IBM Plex Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--blue)}
-.mast h1{font-family:"Newsreader",Georgia,serif;font-size:clamp(28px,3.6vw,40px);font-weight:600;margin-top:6px}
-.mast p{margin:8px 0 0;color:var(--ink2);max-width:60ch;font-size:15px}
+.mast h1{font-family:"Newsreader",Georgia,serif;font-size:clamp(28px,3.6vw,40px);font-weight:600;margin-top:4px;color:var(--blue-deep)}
+.mast p{margin:6px 0 0;color:var(--ink2);max-width:60ch;font-size:15px}
 .mast-act{display:flex;gap:8px;flex-wrap:wrap}
 
-/* Bandă de cifre ca într-un registru */
+/* Registru */
 .ledger{
   display:grid;grid-template-columns:repeat(4,1fr);
-  background:#fff;border:1px solid var(--rule);border-radius:4px;margin-bottom:26px;
+  background:#fff;border:1px solid var(--rule);border-radius:4px;margin-bottom:24px;
 }
-.ledger>div{padding:12px 16px;border-right:1px solid var(--rule)}
+.ledger>div{padding:13px 16px;border-right:1px solid var(--rule)}
 .ledger>div:last-child{border-right:0}
 .ledger b{display:block;font:600 22px/1.1 "IBM Plex Mono",monospace;color:var(--blue-deep)}
 .ledger span{display:block;margin-top:3px;font-size:12px;color:var(--ink2)}
 
-/* Index de tipuri: rânduri simple cu linie jos */
+/* Index */
 .idx-head{display:flex;justify-content:space-between;align-items:baseline;margin:6px 0 10px}
 .idx-head h2{font-size:17px;font-weight:600}
 .idx-head span{font:500 12px "IBM Plex Mono",monospace;color:var(--ink2)}
-.idx{background:#fff;border:1px solid var(--rule);border-radius:4px;margin-bottom:24px}
+.idx{background:#fff;border:1px solid var(--rule);border-radius:4px;margin-bottom:20px}
 .idx-row{
   display:grid;grid-template-columns:44px 150px 1fr auto;gap:14px;align-items:center;
-  padding:13px 16px;border-bottom:1px solid var(--rule);cursor:pointer;
+  padding:13px 16px;border-bottom:1px solid var(--rule);cursor:pointer;transition:.12s;
 }
 .idx-row:last-child{border-bottom:0}
 .idx-row:hover{background:var(--blue-wash)}
@@ -104,11 +105,11 @@ button,input,select{font:inherit;color:inherit}
 
 .note-strip{
   display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:center;
-  padding:14px 18px;background:var(--blue-wash);border-left:3px solid var(--blue);border-radius:0 4px 4px 0;
+  padding:14px 18px;background:var(--blue-wash);border:1px solid var(--rule2);border-left:4px solid var(--blue-deep);border-radius:4px;
 }
 .note-strip p{margin:0;font-size:14px;color:var(--ink)}
 
-/* Filtre & listă probe */
+/* Filtre & listă ediții */
 .filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
 input,select{padding:8px 11px;background:#fff;border:1px solid var(--rule2);border-radius:4px;font-size:14px}
 input:focus,select:focus{outline:2px solid var(--blue);outline-offset:0}
@@ -117,7 +118,7 @@ input:focus,select:focus{outline:2px solid var(--blue);outline-offset:0}
 .list{background:#fff;border:1px solid var(--rule);border-radius:4px;margin-bottom:48px}
 .row{
   display:grid;grid-template-columns:72px 1fr auto;gap:16px;align-items:center;
-  padding:14px 18px;border-bottom:1px solid var(--rule);cursor:pointer;
+  padding:14px 18px;border-bottom:1px solid var(--rule);cursor:pointer;transition:.12s;
 }
 .row:last-child{border-bottom:0}
 .row:hover{background:var(--blue-wash)}
@@ -128,12 +129,18 @@ input:focus,select:focus{outline:2px solid var(--blue);outline-offset:0}
 .st span{font:500 11.5px "IBM Plex Mono",monospace;padding:2px 7px;border:1px solid var(--rule);border-radius:3px;color:var(--ink2);background:var(--sheet)}
 .st span.ok{color:var(--ok);border-color:#93CBB2;background:#EAF6F0}
 
-.edu-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.edu-item{background:#fff;border:1px solid var(--rule);border-radius:4px;padding:16px 18px}
-.edu-item h3{font-size:16px;color:var(--blue-deep);margin-bottom:4px}
-.edu-item p{margin:0;font-size:14px;color:var(--ink2)}
+/* Videoclipuri */
+.vid-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px;margin-bottom:28px}
+.vid-card{background:#fff;border:1px solid var(--rule);border-radius:4px;overflow:hidden;display:flex;flex-direction:column}
+.vid-frame{position:relative;aspect-ratio:16/9;background:var(--ink);border-bottom:1px solid var(--rule)}
+.vid-frame iframe,.vid-frame video{width:100%;height:100%;border:0;display:block}
+.vid-body{padding:14px 16px;display:flex;flex-direction:column;gap:6px;flex:1}
+.vid-meta{font:500 11px "IBM Plex Mono",monospace;color:var(--blue);text-transform:uppercase;letter-spacing:.05em}
+.vid-card h3{font-size:16px;color:var(--blue-deep)}
+.vid-card p{margin:0;font-size:13.5px;color:var(--ink2)}
+.vid-act{margin-top:auto;padding-top:8px;display:flex;justify-content:space-between;align-items:center}
 
-/* Pagina unei probe */
+/* Pagina unei ediții */
 .crumb{font:500 12.5px "IBM Plex Mono",monospace;color:var(--ink2);margin-bottom:12px}
 .crumb a{color:var(--blue);cursor:pointer;text-decoration:underline}
 .eh{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:flex-end;padding-bottom:14px;border-bottom:1px solid var(--rule2);margin-bottom:14px}
@@ -147,9 +154,17 @@ input:focus,select:focus{outline:2px solid var(--blue);outline-offset:0}
 .ph b{font-size:15px}
 .body{padding:12px 20px 18px;max-width:84ch}
 .body pre{background:var(--ink);color:#EBF3FB;padding:12px 14px;border-radius:4px;overflow:auto;font:400 13px/1.55 "IBM Plex Mono",monospace}
+
+/* PDF HD */
 .pg{padding:14px 16px;background:var(--paper)}
-.pg img{width:100%;height:auto;display:block;background:#fff;border:1px solid var(--rule);margin-bottom:12px;image-rendering:-webkit-optimize-contrast;image-rendering:crisp-edges}
-.pg img:last-child{margin-bottom:0}
+.pg-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.pg-stage{display:grid;gap:12px}
+.pg img,.pg canvas{
+  width:100%;height:auto;display:block;background:#fff;
+  border:1px solid var(--rule);border-radius:2px;
+  image-rendering:auto;
+}
+.pg img:last-child,.pg canvas:last-child{margin-bottom:0}
 
 .msg{padding:11px 14px;border-radius:4px;margin:10px 0;font-size:14px;background:var(--blue-wash);border:1px solid var(--rule2)}
 .msg.e{background:#FDECEB;border-color:#E5B2AE;color:var(--err)}
@@ -178,7 +193,6 @@ input:focus,select:focus{outline:2px solid var(--blue);outline-offset:0}
   .page{padding:20px 16px 48px}
   .ledger{grid-template-columns:1fr 1fr}
   .idx-row{grid-template-columns:1fr;gap:4px}
-  .edu-list{grid-template-columns:1fr}
 }
 @media(max-width:600px){
   .mast{grid-template-columns:1fr}
@@ -196,8 +210,8 @@ input:focus,select:focus{outline:2px solid var(--blue);outline-offset:0}
     </div>
     <div class="rail-lbl">Cuprins</div>
     <a data-v="home">Prezentare</a>
-    <a data-v="arh">Probe</a>
-    <a data-v="edu">Teorie</a>
+    <a data-v="arh">Ediții</a>
+    <a data-v="edu">Teorie &amp; Video</a>
     <a id="up">+ Încarcă PDF</a>
     <div class="rail-foot">
       <label for="pw">Parolă ștergere</label>
@@ -208,6 +222,7 @@ input:focus,select:focus{outline:2px solid var(--blue);outline-offset:0}
   <main class="page"><div id="app"></div></main>
 </div>
 
+<!-- Modal Încărcare PDF -->
 <div class="modal" id="m" hidden><div class="box">
   <h2>Încarcă document</h2>
   <p style="color:var(--ink2);margin:0;font-size:14px">PDF cu subiect, barem, rezolvare sau teorie de TIC. Poți trimite și un singur exercițiu.</p>
@@ -227,6 +242,24 @@ input:focus,select:focus{outline:2px solid var(--blue);outline-offset:0}
   <div class="bar" style="justify-content:flex-end;margin-top:8px" id="cb"><button class="btn o" id="cx2">Închide</button></div>
 </div></div>
 
+<!-- Modal Adaugă Videoclip Educativ -->
+<div class="modal" id="vm" hidden><div class="box">
+  <h2>Adaugă videoclip educativ</h2>
+  <p style="color:var(--ink2);margin:0;font-size:14px">Lipește un link YouTube / Vimeo sau un fișier video (.mp4 / .webm).</p>
+  <div class="g">
+    <label class="f">Titlu lecție<input id="vti" placeholder="Ex: Formule condiționale și XLOOKUP în Excel"></label>
+    <label>Capitol / Etichetă<input id="vtag" placeholder="Ex: Excel, Word, SQL, Access"></label>
+    <label>Clasa<select id="vgr"><option value="">General</option><option>IX</option><option>X</option><option>XI</option><option>XII</option></select></label>
+    <label class="f">Link YouTube / Vimeo sau URL video direct<input id="vurl" placeholder="https://www.youtube.com/watch?v=... sau https://.../lectie.mp4"></label>
+    <label class="f">Notă scurtă<input id="vnote" placeholder="Ce se explică pe scurt în clip"></label>
+  </div>
+  <div id="vst"></div>
+  <div class="bar" style="justify-content:flex-end">
+    <button class="btn o" id="vcx">Renunță</button>
+    <button class="btn" id="vsv">Publică videoclipul</button>
+  </div>
+</div></div>
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script>
@@ -237,13 +270,28 @@ const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"']/g,c=>
 const norm=s=>String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
 const H={apikey:SB_KEY,Authorization:"Bearer "+SB_KEY};
 const ready=!SB_URL.includes("YOUR-PROJECT");
-let exams=[],lite=[],view="home",cur=null,curParts=[],pend=null,ctx=null,F={q:"",g:"",s:"",y:"",t:""};
+const VID_KEY="arhiva_tic_videos_v1";
+const MAX_CANVAS_SIDE=4096;
+const MAX_CANVAS_AREA=16000000;
+let exams=[],lite=[],videos=[],view="home",cur=null,curParts=[],pend=null,ctx=null,F={q:"",g:"",s:"",y:"",t:""};
 
 async function rest(path,o={}){const r=await fetch(SB_URL+"/rest/v1/"+path,{...o,headers:{...H,"Content-Type":"application/json",...(o.headers||{})}});const t=await r.text();if(!r.ok){let m=t;try{m=JSON.parse(t).message||t}catch(e){}throw new Error(m)}return t?JSON.parse(t):null}
 async function putFile(path,blob){const r=await fetch(`${SB_URL}/storage/v1/object/tic/${path}`,{method:"POST",headers:{...H,"Content-Type":blob.type||"application/octet-stream"},body:blob});if(!r.ok)throw new Error("Încărcarea fișierului a eșuat");return `${SB_URL}/storage/v1/object/public/tic/${path}`}
 async function loadAll(){exams=await rest("exams?select=*&order=year.desc");lite=await rest("parts?select=id,exam_id,type,ex")}
+function loadVideos(){try{const raw=localStorage.getItem(VID_KEY);videos=raw?JSON.parse(raw):[]}catch(e){videos=[]}}
+function saveVideos(){localStorage.setItem(VID_KEY,JSON.stringify(videos))}
 const eTitle=e=>`${e.stage?"Etapa "+e.stage.toLowerCase():"Etapă nespecificată"} · clasa ${e.grade||"?"}`;
 const exId=(s,g,y)=>norm([s,g,y].join("-")).replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"general";
+
+function toEmbedUrl(raw){
+  const u=String(raw||"").trim();
+  const yt=u.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([A-Za-z0-9_-]{6,})/);
+  if(yt)return {kind:"iframe",src:`https://www.youtube.com/embed/${yt[1]}`};
+  const vm=u.match(/vimeo\.com\/(\d+)/);
+  if(vm)return {kind:"iframe",src:`https://player.vimeo.com/video/${vm[1]}`};
+  if(/\.(mp4|webm|ogg)(\?|$)/i.test(u))return {kind:"video",src:u};
+  return null;
+}
 
 function clean(html){const OK=new Set("P H3 H4 UL OL LI PRE CODE TABLE THEAD TBODY TR TD TH B I STRONG EM SUB SUP BR".split(" "));
  const d=new DOMParser().parseFromString("<body>"+html+"</body>","text/html");
@@ -258,38 +306,38 @@ function render(){
 }
 
 function home(){
- const yrs=new Set(exams.map(e=>e.year).filter(Boolean)),grs=new Set(exams.map(e=>e.grade).filter(Boolean)),n=t=>lite.filter(p=>p.type===t).length;
+ const yrs=new Set(exams.map(e=>e.year).filter(Boolean)),n=t=>lite.filter(p=>p.type===t).length;
  const Q=[
   ["01","subiect","Subiecte","Enunțurile pe ani, etape și clase"],
   ["02","barem","Bareme","Punctaje și criterii de evaluare"],
   ["03","rezolvare","Rezolvări","Soluții complete sau pe un singur exercițiu"],
-  ["04","materiale","Teorie","Note pe aplicații de birou și baze de date"]
+  ["04","materiale","Teorie & Video","Lecții video și materiale explicative"]
  ];
  $("#app").innerHTML=`
   <div class="mast">
     <div>
       <div class="k">Registru deschis · Clasele IX–XII</div>
       <h1>Olimpiada de TIC</h1>
-      <p>Subiecte, bareme și rezolvări păstrate ca pagini PDF la rezoluție mare și arhivă ZIP.</p>
+      <p>Subiecte, bareme, rezolvări și videoclipuri educative păstrate ca pagini PDF la rezoluție mare și arhivă ZIP.</p>
     </div>
     <div class="mast-act">
-      <button class="btn" data-go="arh">Vezi probele</button>
+      <button class="btn" data-go="arh">Vezi edițiile</button>
       <button class="btn o" onclick="openM()">Încarcă PDF</button>
     </div>
   </div>
   <div class="ledger">
-    <div><b>${exams.length}</b><span>Probe</span></div>
+    <div><b>${exams.length}</b><span>Ediții</span></div>
     <div><b>${lite.length}</b><span>Fișiere</span></div>
-    <div><b>${grs.size}</b><span>Clase</span></div>
+    <div><b>${videos.length}</b><span>Videoclipuri</span></div>
     <div><b>${yrs.size}</b><span>Ani</span></div>
   </div>
   <div class="idx-head"><h2>Secțiuni</h2><span>click pentru filtrare</span></div>
   <div class="idx">
-    ${Q.map(([c,k,l,d])=>`<div class="idx-row" data-t="${k}"><span class="code">${c}</span><strong>${l}</strong><span class="desc">${d}</span><span class="cnt">${n(k)} fișiere</span></div>`).join("")}
+    ${Q.map(([c,k,l,d])=>`<div class="idx-row" data-t="${k}"><span class="code">${c}</span><strong>${l}</strong><span class="desc">${d}</span><span class="cnt">${k==="materiale"?videos.length+" clipuri":n(k)+" fișiere"}</span></div>`).join("")}
   </div>
   <div class="note-strip">
-    <p>Poți trimite și rezolvarea unui singur exercițiu; se leagă de proba existentă.</p>
-    <a class="btn s o" data-go="edu">Teorie pe aplicații →</a>
+    <p>Poți trimite și rezolvarea unui singur exercițiu; se leagă de ediția existentă.</p>
+    <a class="btn s o" data-go="edu">Teorie &amp; Video →</a>
   </div>`;
  document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{view=b.dataset.go;render()});
  document.querySelectorAll(".idx-row").forEach(r=>r.onclick=()=>{if(r.dataset.t==="materiale"){view="edu"}else{F.t=r.dataset.t;view="arh"}render()});
@@ -302,8 +350,8 @@ function archive(){
   <div class="mast">
     <div>
       <div class="k">Arhivă</div>
-      <h1>Probe</h1>
-      <p>${r.length} ${r.length===1?"înregistrare":"înregistrări"}.</p>
+      <h1>Ediții</h1>
+      <p>${r.length} ${r.length===1?"ediție":"ediții"}.</p>
     </div>
     <div class="mast-act"><button class="btn s" onclick="openM()">+ Încarcă PDF</button></div>
   </div>
@@ -334,30 +382,97 @@ function archive(){
 }
 
 function edu(){
- const apps=[
-  ["Word","Stiluri, secțiuni, cuprins automat, Mail Merge, tabele."],
-  ["Excel","Formule condiționale, XLOOKUP, PivotTable, grafice."],
-  ["PowerPoint","Slide Master, layout-uri, secțiuni, export."],
-  ["Access","Tabele relaționale, chei, interogări, rapoarte."]
- ];
  $("#app").innerHTML=`
-  <div class="mast"><div><div class="k">Teorie</div><h1>Aplicații</h1><p>Repere pentru probele practice.</p></div></div>
-  <div class="edu-list">${apps.map(([a,d])=>`<div class="edu-item"><h3>${a}</h3><p>${d}</p></div>`).join("")}</div>`;
+  <div class="mast">
+    <div>
+      <div class="k">Teorie</div>
+      <h1>Videoclipuri educative</h1>
+      <p>Lecții video adăugate de comunitate pentru pregătirea la TIC.</p>
+    </div>
+    <div class="mast-act"><button class="btn s" id="openVid">+ Adaugă videoclip</button></div>
+  </div>
+  <div class="vid-grid">
+    ${videos.length?videos.map(v=>{
+      const em=toEmbedUrl(v.url);
+      const media=em?.kind==="iframe"
+        ?`<iframe src="${esc(em.src)}" loading="lazy" allowfullscreen></iframe>`
+        :em?.kind==="video"
+        ?`<video src="${esc(em.src)}" controls preload="metadata"></video>`
+        :`<div style="display:grid;place-items:center;height:100%;color:#fff;font-size:13px;padding:12px;text-align:center"><a href="${esc(v.url)}" target="_blank" rel="noopener" style="text-decoration:underline">Deschide linkul video</a></div>`;
+      return `<article class="vid-card">
+        <div class="vid-frame">${media}</div>
+        <div class="vid-body">
+          <div class="vid-meta">${esc(v.tag||"TIC")}${v.grade?" · Clasa "+esc(v.grade):""}</div>
+          <h3>${esc(v.title)}</h3>
+          ${v.note?`<p>${esc(v.note)}</p>`:""}
+          <div class="vid-act">
+            <a class="btn s o" href="${esc(v.url)}" target="_blank" rel="noopener">Sursă</a>
+            <button class="btn s o" onclick="delVid('${esc(v.id)}')" ${$("#pw").value?"":"hidden"}>Șterge</button>
+          </div>
+        </div>
+      </article>`;
+    }).join(""):`<div class="msg" style="grid-column:1/-1">Nu există încă videoclipuri. Apasă „+ Adaugă videoclip” pentru a adăuga primul material.</div>`}
+  </div>`;
+ $("#openVid").onclick=()=>$("#vm").hidden=false;
 }
 
+window.delVid=function(id){if(!$("#pw").value)return;videos=videos.filter(v=>v.id!==id);saveVideos();edu()};
+$("#vcx").onclick=()=>$("#vm").hidden=true;
+$("#vm").onclick=e=>{if(e.target===$("#vm"))$("#vm").hidden=true};
+$("#vsv").onclick=()=>{
+  const title=$("#vti").value.trim(),url=$("#vurl").value.trim(),tag=$("#vtag").value.trim()||"TIC",grade=$("#vgr").value,note=$("#vnote").value.trim();
+  if(!title||!url){$("#vst").innerHTML='<div class="msg e">Completează titlul și linkul video.</div>';return}
+  if(!toEmbedUrl(url)&&!/^https?:\/\//i.test(url)){$("#vst").innerHTML='<div class="msg e">Link invalid.</div>';return}
+  videos.unshift({id:"v"+Date.now(),title,url,tag,grade,note});saveVideos();
+  $("#vti").value=$("#vurl").value=$("#vtag").value=$("#vnote").value="";$("#vst").innerHTML="";$("#vm").hidden=true;
+  view="edu";cur=null;render();
+};
+
 async function open(id){cur=exams.find(e=>e.id===id);curParts=[];scrollTo(0,0);render();try{curParts=await rest(`parts?exam_id=eq.${encodeURIComponent(id)}&select=*&order=created_at`)}catch(e){}render()}
+
+function computePdfScale(page,desiredScale=4){
+  const base=page.getViewport({scale:1});
+  const dpr=Math.min(window.devicePixelRatio||1,3);
+  let scale=desiredScale*Math.max(1,dpr*0.65);
+  if(base.width*scale>MAX_CANVAS_SIDE)scale=MAX_CANVAS_SIDE/base.width;
+  if(base.height*scale>MAX_CANVAS_SIDE)scale=Math.min(scale,MAX_CANVAS_SIDE/base.height);
+  if(base.width*base.height*scale*scale>MAX_CANVAS_AREA)scale=Math.sqrt(MAX_CANVAS_AREA/(base.width*base.height));
+  return Math.max(1.5,Number(scale.toFixed(2)));
+}
+
+async function renderVectorPdfIntoStage(part,zoom=1.5){
+  const stg=document.getElementById("stg"+part.id);
+  if(!stg||!part.orig_url)return;
+  stg.innerHTML=`<div class="msg">Randare vectorială din PDF original…</div>`;
+  pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+  const pdf=await pdfjsLib.getDocument({url:part.orig_url,useSystemFonts:true}).promise;
+  stg.innerHTML="";
+  const dpr=Math.min(window.devicePixelRatio||1,3);
+  for(let i=1;i<=pdf.numPages;i++){
+    const page=await pdf.getPage(i);
+    const scale=computePdfScale(page,zoom*(dpr>1?1.25:1.5));
+    const vp=page.getViewport({scale});
+    const canvas=document.createElement("canvas");
+    canvas.width=Math.round(vp.width);canvas.height=Math.round(vp.height);
+    canvas.style.width=`${Math.round(vp.width/dpr)}px`;canvas.style.maxWidth="100%";
+    const ctx2d=canvas.getContext("2d",{alpha:false});
+    ctx2d.imageSmoothingEnabled=true;ctx2d.imageSmoothingQuality="high";
+    await page.render({canvasContext:ctx2d,viewport:vp,intent:"display"}).promise;
+    stg.appendChild(canvas);
+  }
+}
 
 function showExam(){
  const e=cur,P=[...curParts].sort((a,b)=>ORD.indexOf(a.type)-ORD.indexOf(b.type)||(+a.ex||0)-(+b.ex||0));
  const sol=[...new Set(P.filter(p=>p.type==="rezolvare"&&p.ex).map(p=>+p.ex))].sort((a,b)=>a-b),full=P.some(p=>p.type==="rezolvare"&&!p.ex),has=t=>P.some(p=>p.type===t);
  $("#app").innerHTML=`
-  <div class="crumb"><a id="bk">Probe</a> / ${esc(e.year||"")} / ${esc(eTitle(e))}</div>
+  <div class="crumb"><a id="bk">Ediții</a> / ${esc(e.year||"")} / ${esc(eTitle(e))}</div>
   <div class="eh">
     <h1>${esc(eTitle(e))}, ${esc(e.year||"")}</h1>
     <div class="bar">
       <button class="btn" id="zip">Descarcă ZIP</button>
       <button class="btn o" id="add">Adaugă completare</button>
-      <button class="btn o s" id="dx" ${$("#pw").value?"":"hidden"}>Șterge proba</button>
+      <button class="btn o s" id="dx" ${$("#pw").value?"":"hidden"}>Șterge ediția</button>
     </div>
   </div>
   <div class="cov">
@@ -368,16 +483,34 @@ function showExam(){
   <div id="msg"></div>
   ${P.length?ORD.map(t=>{const L=P.filter(p=>p.type===t);return L.length?`<div class="sec">${T[t]==="Teorie"?"Teorie asociată":T[t]}</div>`+L.map(partHtml).join(""):""}).join(""):'<div class="msg">Niciun fișier încă.</div>'}`;
  $("#bk").onclick=()=>{cur=null;render()};$("#add").onclick=()=>openM(e);$("#zip").onclick=()=>zip(e,P);$("#dx").onclick=()=>adm("admin_delete_exam",{p_id:e.id},()=>{cur=null;boot()});
- P.forEach(p=>{const d=document.getElementById("d"+p.id);if(d)d.onclick=()=>window.open(p.orig_url,"_blank");const r=document.getElementById("r"+p.id);if(r)r.onclick=()=>adm("admin_delete_part",{p_id:p.id},()=>open(e.id).then(boot0))});
+ P.forEach(p=>{
+  const d=document.getElementById("d"+p.id);if(d)d.onclick=()=>window.open(p.orig_url,"_blank");
+  const r=document.getElementById("r"+p.id);if(r)r.onclick=()=>adm("admin_delete_part",{p_id:p.id},()=>open(e.id).then(boot0));
+  const hdBtn=document.querySelector(`[data-hd="${p.id}"]`);if(hdBtn)hdBtn.onclick=()=>renderVectorPdfIntoStage(p,1.5);
+  document.querySelectorAll(`[data-target="${p.id}"]`).forEach(zb=>{zb.onclick=()=>renderVectorPdfIntoStage(p,Number(zb.dataset.zoom)||1.5)});
+ });
 }
 
 function partHtml(p){
- const imgs=p.page_urls||[];
- return `<div class="part">
+ const imgs=p.page_urls||[],hasPdf=Boolean(p.orig_url);
+ return `<div class="part" data-part-id="${esc(p.id)}">
   <div class="ph"><b>${p.ex?"Ex. "+esc(p.ex)+" · ":""}${esc(p.title||T[p.type])}</b>
-    <span class="bar">${p.orig_url?`<button class="btn s" id="d${p.id}">PDF original</button>`:""}<button class="btn o s" id="r${p.id}" ${$("#pw").value?"":"hidden"}>Șterge</button></span>
+    <span class="bar">
+      ${hasPdf?`<button class="btn s o" data-hd="${esc(p.id)}">Vector HD</button>`:""}
+      ${hasPdf?`<button class="btn s" id="d${p.id}">PDF original</button>`:""}
+      <button class="btn o s" id="r${p.id}" ${$("#pw").value?"":"hidden"}>Șterge</button>
+    </span>
   </div>
-  ${imgs.length?`<div class="pg">${imgs.map((u,i)=>`<img loading="lazy" alt="Pagina ${i+1}" src="${esc(u)}">`).join("")}</div>`:`<div class="body">${clean(p.html||"<p>Fără pagini randate.</p>")}</div>`}
+  <div class="pg">
+    ${hasPdf?`<div class="pg-bar">
+      <button class="btn s o" data-zoom="1" data-target="${esc(p.id)}">100%</button>
+      <button class="btn s o" data-zoom="1.5" data-target="${esc(p.id)}">150%</button>
+      <button class="btn s o" data-zoom="2" data-target="${esc(p.id)}">200%</button>
+    </div>`:""}
+    <div class="pg-stage" id="stg${p.id}">
+      ${imgs.length?imgs.map((u,i)=>`<img loading="lazy" alt="Pagina ${i+1}" src="${esc(u)}">`).join(""):clean(p.html||"<p>Fără pagini randate.</p>")}
+    </div>
+  </div>
  </div>`;
 }
 
@@ -405,12 +538,12 @@ function analyze(text,name){const t=norm(name+" "+text.slice(0,10000)),hits=KW.f
  return{ok:hits>=2||/\.pdf$/i.test(name),hits,type,stage,grade:g?R[g[1]]:"",year:ys[0]||"",ex:exs.length===1?exs[0]:""}}
 
 async function readPdf(f,cb){pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
- const pdf=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise,N=Math.min(pdf.numPages,30),pages=[];let text="";
+ const pdf=await pdfjsLib.getDocument({data:await f.arrayBuffer(),useSystemFonts:true}).promise,N=Math.min(pdf.numPages,30),pages=[];let text="";
  for(let i=1;i<=N;i++){cb(i,N);const p=await pdf.getPage(i),tc=await p.getTextContent();text+=tc.items.map(x=>x.str+(x.hasEOL?"\n":" ")).join("")+"\n\n";
-  const vp=p.getViewport({scale:3}),c=document.createElement("canvas");c.width=Math.round(vp.width);c.height=Math.round(vp.height);
-  const x=c.getContext("2d");x.imageSmoothingEnabled=true;x.imageSmoothingQuality="high";x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);
+  const scale=computePdfScale(p,3.5),vp=p.getViewport({scale}),c=document.createElement("canvas");c.width=Math.round(vp.width);c.height=Math.round(vp.height);
+  const x=c.getContext("2d",{alpha:false});x.imageSmoothingEnabled=true;x.imageSmoothingQuality="high";x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);
   await p.render({canvasContext:x,viewport:vp,intent:"print"}).promise;
-  pages.push(await new Promise(r=>c.toBlob(r,"image/png")));c.width=c.height=0}
+  const blob=await new Promise(r=>c.toBlob(r,"image/png"));if(blob)pages.push(blob);c.width=c.height=0}
  return{pages,text}}
 
 const M=$("#m");
@@ -418,16 +551,16 @@ window.openM=function(e){if(!ready){alert("Configurează mai întâi Supabase.")
 $("#up").onclick=()=>openM(cur);$("#cx").onclick=$("#cx2").onclick=()=>M.hidden=true;M.onclick=e=>{if(e.target===M)M.hidden=true};
 $("#dz").onclick=()=>$("#fi").click();
 ["dragover","dragenter"].forEach(n=>$("#dz").addEventListener(n,e=>{e.preventDefault();$("#dz").classList.add("dz")}));["dragleave","drop"].forEach(n=>$("#dz").addEventListener(n,e=>{e.preventDefault();$("#dz").classList.remove("dz")}));
-$("#dz").addEventListener("drop",e=>{if(e.dataTransfer.files[0])pick(e.dataTransfer.files[0])});$("#fi").onchange=e=>e.target.files[0]&&pick(e.target.files[0]);
+$("#dz").addEventListener("drop",e=>{if(e.dataTransfer.files[0])pick(e.dataTransfer.files[0])});$("#fi").onchange=e=>e.target.files[0]&&pick(e.dataTransfer.files[0]);
 const prog=v=>{$("#pr").hidden=false;$("#pr i").style.width=Math.max(0,Math.min(100,v))+"%"};
 
 async function pick(file){
- $("#st").innerHTML='<div class="msg">Randare PDF…</div>';prog(10);
+ $("#st").innerHTML='<div class="msg">Randare PDF HD…</div>';prog(10);
  const {pages,text}=await readPdf(file,(i,n)=>prog(10+Math.round(i/n*70)));
  const a=analyze(text,file.name);prog(100);
  if(!a.ok){$("#st").innerHTML='<div class="msg e">Fișierul nu pare să fie de TIC.</div>';return}
  pend={file,pages,a};
- $("#st").innerHTML=`<div class="msg">Detectat: <b>${T[a.type]}</b>${a.stage?" · "+a.stage:""}${a.grade?" · clasa "+a.grade:""}${a.year?" · "+a.year:""} (${pages.length} pagini).</div>`;
+ $("#st").innerHTML=`<div class="msg">Detectat: <b>${T[a.type]}</b>${a.stage?" · "+a.stage:""}${a.grade?" · clasa "+a.grade:""}${a.year?" · "+a.year:""} (${pages.length} pagini HD).</div>`;
  $("#ti").value=ctx?eTitle(ctx):file.name.replace(/\.pdf$/i,"");
  $("#ty").value=a.type;$("#ex").value=a.ex||"";$("#se").value=ctx?.stage||a.stage||"";$("#gr").value=ctx?.grade||a.grade||"";$("#yr").value=ctx?.year||a.year||new Date().getFullYear();
  $("#fm").hidden=false;$("#cb").hidden=true}
@@ -448,7 +581,7 @@ $("#sv").onclick=async()=>{
 
 document.querySelectorAll(".rail a[data-v]").forEach(a=>a.onclick=()=>{cur=null;view=a.dataset.v;render()});
 $("#home").onclick=()=>{cur=null;view="home";render()};
-async function boot(){try{await loadAll()}catch(e){}render()}
+async function boot(){loadVideos();try{await loadAll()}catch(e){}render()}
 boot();
 </script>
 </body>
