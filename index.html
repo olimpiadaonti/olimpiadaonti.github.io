@@ -202,9 +202,9 @@ const norm=s=>String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/
 const uid=()=>{if(window.crypto&&crypto.randomUUID)return crypto.randomUUID();const b=crypto.getRandomValues(new Uint8Array(16));b[6]=b[6]&15|64;b[8]=b[8]&63|128;const h=[...b].map(x=>x.toString(16).padStart(2,"0")).join("");return `${h.slice(0,8)}-${h.slice(8,12)}-${h.slice(12,16)}-${h.slice(16,20)}-${h.slice(20)}`};
 const H={apikey:SB_KEY,Authorization:"Bearer "+SB_KEY};
 pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
-const DONE_KEY="arhiva_tic_done_v1",MAXS=4096,MAXA=16000000;
+const MAXS=4096,MAXA=16000000;
 let exams=[],lite=[],materials=[],view="home",cur=null,curParts=[],pend=null,mFile=null,ctx=null,mosApp="Toate",editId=null,admOk=false,admT,rvTok=0,loadErr="";
-let F={q:"",g:"",s:"",y:"",t:"",d:""},done=new Set(JSON.parse(localStorage.getItem(DONE_KEY)||"[]"));
+let F={q:"",g:"",s:"",y:"",t:"",d:""};
 const isAdm=()=>admOk;
 
 async function rest(path,o={}){const r=await fetch(SB_URL+"/rest/v1/"+path,{...o,headers:{...H,"Content-Type":"application/json",...(o.headers||{})}});const t=await r.text();if(!r.ok){let m=t;try{m=JSON.parse(t).message||t}catch(e){}throw new Error(m)}return t?JSON.parse(t):null}
@@ -247,7 +247,7 @@ function render(){clearInterval(cdT);document.querySelectorAll(".nav button").fo
  if(cur)showExam();else if(view==="mat")matView();else if(view==="arh")archive();else home();
  if(loadErr)$("#app").insertAdjacentHTML("afterbegin",`<div class="msg e">Nu mă pot conecta la baza de date: ${esc(loadErr)}. Verifică dacă ai rulat actualizare.sql în Supabase.</div>`)}
 const stat=e=>{const ps=lite.filter(p=>p.exam_id===e.id),h=t=>ps.some(p=>p.type===t||(t==="resurse"&&isRes(p.type)));return{ps,h}};
-function card(e){const{ps,h}=stat(e);return `<div class="ex" tabindex="0" role="link" data-id="${esc(e.id)}">${done.has(e.id)?'<span class="done">rezolvat</span>':""}
+function card(e){const{ps,h}=stat(e);return `<div class="ex" tabindex="0" role="link" data-id="${esc(e.id)}">
  <div class="yr">${esc(e.year||"–")}</div><div><h3>${esc(eTitle(e))}</h3><small>${ps.length} ${ps.length===1?"document":"documente"}</small></div>
  <div class="chips"><span class="${h("subiect")?"ok":""}">Subiect</span><span class="${h("barem")?"ok":""}">Barem</span><span class="${h("rezolvare")?"ok":""}">Rezolvare</span><span class="${h("resurse")?"ok":""}">Resurse</span></div></div>`}
 function bindCards(){document.querySelectorAll(".ex[data-id]").forEach(c=>{c.onclick=()=>openExam(c.dataset.id);c.onkeydown=e=>{if(e.key==="Enter")openExam(c.dataset.id)}})}
@@ -278,7 +278,7 @@ function archive(){
  const years=[...new Set(exams.map(e=>e.year).filter(Boolean))].sort().reverse();
  const r=exams.filter(e=>(!F.d||subj(e)===F.d)&&(!F.g||e.grade===F.g)&&(!F.s||e.stage===F.s)&&(!F.y||e.year===F.y)&&(!F.t||lite.some(p=>p.exam_id===e.id&&p.type===F.t))&&(!F.q||norm(eTitle(e)+e.year).includes(norm(F.q))));
  const by={};r.forEach(e=>(by[e.year||"Fără an"]??=[]).push(e));
- $("#app").innerHTML=`<h1 style="font-size:clamp(34px,5vw,60px);color:var(--pen2)">Edițiile</h1><p class="sub">${r.length} ${r.length===1?"ediție găsită":"ediții găsite"}${done.size?`, ${[...done].filter(i=>exams.some(e=>e.id===i)).length} rezolvate de tine`:""}.</p>
+ $("#app").innerHTML=`<h1 style="font-size:clamp(34px,5vw,60px);color:var(--pen2)">Edițiile</h1><p class="sub">${r.length} ${r.length===1?"ediție găsită":"ediții găsite"}.</p>
   <div class="pills">${["","IX","X","XI","XII"].map(g=>`<button class="pill ${F.g===g?"on":""}" data-pg="${g}">${g?"Clasa "+g:"Toate clasele"}</button>`).join("")}</div>
   <div class="filters"><input id="q" type="search" placeholder="Caută după etapă sau an" value="${esc(F.q)}">
   <select id="fd"><option value="">Secțiune</option>${["TIC","C#"].map(x=>`<option ${F.d===x?"selected":""}>${x}</option>`).join("")}</select>
@@ -341,22 +341,21 @@ async function renderPdf(part,tok){const stg=document.getElementById("stg"+part.
 
 const isPdf=p=>/\.pdf$/i.test(p.orig_name||p.orig_url||"");
 function showExam(){const e=cur,P=[...curParts].sort((a,b)=>ORD.indexOf(a.type)-ORD.indexOf(b.type)||(+a.ex||0)-(+b.ex||0));rvTok++;const tok=rvTok;
- const res=P.filter(p=>isRes(p.type)&&p.orig_url),docs=P.filter(p=>!isRes(p.type)),sol=[...new Set(P.filter(p=>p.type==="rezolvare"&&p.ex).map(p=>+p.ex))].sort((a,b)=>a-b),full=P.some(p=>p.type==="rezolvare"&&!p.ex),has=t=>P.some(p=>p.type===t),dn=done.has(e.id);
+ const res=P.filter(p=>isRes(p.type)&&p.orig_url),docs=P.filter(p=>!isRes(p.type)),sol=[...new Set(P.filter(p=>p.type==="rezolvare"&&p.ex).map(p=>+p.ex))].sort((a,b)=>a-b),full=P.some(p=>p.type==="rezolvare"&&!p.ex),has=t=>P.some(p=>p.type===t);
  $("#app").innerHTML=`<div class="crumb"><a id="bk">Ediții</a> / ${esc(e.year||"")}</div>
-  <div class="eh"><h1>${esc(eTitle(e))}, ${esc(e.year||"")}</h1><div class="bar"><button class="btn ${dn?"y":"o"}" id="dn">${dn?"Rezolvat":"Marchează rezolvat"}</button><button class="btn" id="zip">Descarcă tot (ZIP)</button><button class="btn o" id="add">Încarcă</button><button class="btn o s" id="dx" ${isAdm()?"":"hidden"}>Șterge ediția</button></div></div>
+  <div class="eh"><h1>${esc(eTitle(e))}, ${esc(e.year||"")}</h1><div class="bar"><button class="btn" id="zip">Descarcă tot (ZIP)</button><button class="btn o" id="add">Încarcă</button></div></div>
   <div class="cov"><span>Subiect: <b class="${has("subiect")?"ok":"no"}">${has("subiect")?"da":"lipsă"}</b></span><span>Barem: <b class="${has("barem")?"ok":"no"}">${has("barem")?"da":"lipsă"}</b></span>
   <span>Rezolvări: <b class="${full||sol.length?"ok":"no"}">${full?"complete":sol.length?"ex. "+sol.join(", "):"lipsă"}</b></span><span>Resurse: <b class="${res.length?"ok":"no"}">${res.length?res.length+(res.length===1?" fișier":" fișiere"):"lipsă"}</b></span></div>
   <div class="res-box"><div><b>Resurse</b><div style="font-size:14px">${res.length?"":"Nimic încărcat."}</div></div><div class="bar">${res.map(r=>`<a class="btn s o" href="${esc(r.orig_url)}" target="_blank" rel="noopener">${esc(r.orig_name||"resurse.zip")}</a>${isAdm()?`<button class="btn s o" data-rr="${r.id}">Șterge</button>`:""}`).join("")}</div></div>
   <div id="msg"></div>${docs.length?["subiect","barem","rezolvare","materiale"].map(t=>{const L=docs.filter(p=>p.type===t);return L.length?`<div class="sec">${T[t]}</div>`+L.map(partHtml).join(""):""}).join(""):'<div class="empty"><b>Niciun PDF încă</b>Apasă „Încarcă” ca să adaugi subiectul.</div>'}`;
- $("#bk").onclick=()=>{cur=null;rvTok++;render()};$("#add").onclick=()=>openM(e);$("#zip").onclick=()=>zip(e,P);$("#dx").onclick=()=>delExam(e,P);
- $("#dn").onclick=()=>{done.has(e.id)?done.delete(e.id):done.add(e.id);localStorage.setItem(DONE_KEY,JSON.stringify([...done]));render()};
+ $("#bk").onclick=()=>{cur=null;rvTok++;render()};$("#add").onclick=()=>openM(e);$("#zip").onclick=()=>zip(e,P);
  document.querySelectorAll("[data-rr]").forEach(b=>b.onclick=()=>delPart(P.find(p=>p.id===b.dataset.rr)));
  P.forEach(p=>{const d=document.getElementById("d"+p.id);if(d)d.onclick=()=>dl(p);const r=document.getElementById("r"+p.id);if(r)r.onclick=()=>delPart(p);if(!isRes(p.type)&&p.orig_url&&isPdf(p))renderPdf(p,tok)})}
 function partHtml(p){const im=p.page_urls||[],hp=Boolean(p.orig_url),fp=hp&&!isPdf(p);return `<div class="part"><div class="ph"><b>${p.ex?"Exercițiul "+esc(p.ex)+": ":""}${esc(p.title||T[p.type])}</b><span class="bar">${hp?`<button class="btn s o" id="d${p.id}">Descarcă</button>`:""}<button class="btn o s" id="r${p.id}" ${isAdm()?"":"hidden"}>Șterge</button></span></div>
  <div class="pg"><div class="pg-stage" id="stg${p.id}">${fp?`<a class="btn" href="${esc(p.orig_url)}" target="_blank" rel="noopener">Descarcă ${esc(p.orig_name||"fișier")}</a>`:hp?"":im.length?im.map((u,i)=>`<img loading="lazy" alt="Pagina ${i+1}" src="${esc(u)}">`).join(""):clean(p.html||"<p>Fără pagini afișabile.</p>")}</div></div></div>`}
 async function dl(p){try{const b=await(await fetch(p.orig_url)).blob(),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=p.orig_name||"fisier";a.click()}catch(e){window.open(p.orig_url,"_blank")}}
 async function delPart(p){if(!isAdm()||!p)return;try{await rest("rpc/admin_delete_part",{method:"POST",body:JSON.stringify({p_id:p.id,pw:$("#pw").value})});await rmPaths([pathOf(p.orig_url),...(p.page_urls||[]).map(pathOf)]);await loadAll();cur?await openExam(cur.id):render()}catch(err){$("#msg").innerHTML=`<div class="msg e">${esc(/parol/i.test(err.message)?"Parolă greșită.":err.message)}</div>`}}
-async function delExam(e,P){if(!isAdm()||!confirm("Ștergi ediția și toate documentele ei?"))return;try{await rest("rpc/admin_delete_exam",{method:"POST",body:JSON.stringify({p_id:e.id,pw:$("#pw").value})});await rmPaths((P||[]).flatMap(p=>[pathOf(p.orig_url),...(p.page_urls||[]).map(pathOf)]));cur=null;await loadAll();render()}catch(err){$("#msg").innerHTML=`<div class="msg e">${esc(/parol/i.test(err.message)?"Parolă greșită.":err.message)}</div>`}}
+
 
 /* Admin: parola se verifică pe server (funcția admin_check), nu în codul paginii. */
 const admSync=()=>{document.body.classList.toggle("adm-on",admOk);$("#admbar").hidden=!admOk;if(admOk)document.querySelector("details.adm").open=false};
