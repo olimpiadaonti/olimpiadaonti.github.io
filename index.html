@@ -6,96 +6,225 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Arhivă publică cu subiecte, bareme și rezolvări de la Olimpiada de TIC, pe etapă, clasă și an.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#E8F2FC;--bg2:#D8E8F8;--card:#FFFFFF;--ink:#0F2438;--mu:#526A82;--line:#C2D7EC;--ac:#1D6FD8;--ac2:#1452A6;--acl:#DCEBFB;--ok:#18794E;--er:#B42318;--r:18px;--sh:0 1px 2px rgba(15,36,56,.06)}
-*{box-sizing:border-box}html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-h1,h2,h3{font-family:Inter,system-ui,sans-serif;font-weight:700;letter-spacing:-.025em;line-height:1.15;margin:0}
-.w{max-width:1120px;margin:0 auto;padding:0 20px}
-.btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--ac);background:var(--ac);color:#fff;padding:10px 18px;border-radius:99px;font:600 15px Inter,sans-serif;cursor:pointer;transition:.15s}
-.btn:hover{background:var(--ac2)}.btn.o{background:#fff;color:var(--ac2);border-color:var(--line)}.btn.o:hover{border-color:var(--ac)}
-.btn.s{padding:7px 14px;font-size:14px}.btn:disabled{opacity:.5;cursor:default}
-.hero{padding:28px 0 10px}.hero>h1{font-size:clamp(30px,5vw,46px);max-width:720px}.hero>p{color:var(--mu);font-size:18px;max-width:600px;margin:12px 0 20px}
-.filters{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 16px}
-input,select{font:inherit;font-size:15px;padding:11px 16px;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:12px;min-width:0}
-input:focus,select:focus{outline:2px solid var(--ac);outline-offset:1px}.filters input{flex:1 1 240px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px;padding-bottom:60px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px;box-shadow:var(--sh)}
-.ex{cursor:pointer;transition:.15s}.ex:hover{border-color:var(--ac)}
-.ex .yr{display:inline-block;font:500 13px "JetBrains Mono",monospace;color:var(--ac2);background:var(--acl);border-radius:99px;padding:3px 12px}
-.ex h3{font-size:20px;margin:12px 0 4px}.ex .sub{color:var(--mu);font-size:14px;margin-bottom:14px}
-.chip{display:inline-block;font-size:12.5px;font-weight:600;padding:4px 11px;border-radius:99px;background:var(--bg);color:var(--mu);margin:0 6px 6px 0}.chip.y{background:#D5F0E3;color:var(--ok)}
-.empty{grid-column:1/-1;text-align:center;padding:60px 20px;color:var(--mu)}
-.crumb{margin:10px 0 10px;font-size:14px;color:var(--mu)}.crumb a{cursor:pointer;color:var(--ac2);text-decoration:underline}
-.eh{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:flex-end;margin-bottom:18px}.eh h1{font-size:clamp(26px,4vw,38px)}
-.cov{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:0 0 26px}
-.cov div{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 18px;font-size:14px;color:var(--mu);box-shadow:var(--sh)}.cov b{display:block;font-size:18px;margin-top:2px}.cov .y b{color:var(--ok)}.cov .n b{color:var(--er)}
-.sec{margin:30px 0 12px;font-size:21px}
-.part{background:var(--card);border:1px solid var(--line);border-radius:var(--r);margin:0 0 16px;box-shadow:var(--sh);overflow:hidden}
-.ph{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;padding:14px 20px;background:var(--bg2);border-bottom:1px solid var(--line)}.ph b{font-size:17px}
-.body{padding:12px 24px 22px;max-width:860px}.body h3{font-size:19px;margin:22px 0 8px}
-.body pre{background:#0F2438;color:#E3F0FF;padding:14px 16px;border-radius:12px;overflow:auto;font:500 13.5px/1.6 "JetBrains Mono",monospace}.body ul{padding-left:22px}
-.pg{padding:18px 20px;background:#F5F9FE}
-.pg img{width:100%;height:auto;border:1px solid var(--line);border-radius:8px;margin:0 0 14px;background:#fff;display:block;image-rendering:-webkit-optimize-contrast;image-rendering:crisp-edges}
+:root{
+  --paper:#EBF3FB;
+  --sheet:#F7FAFE;
+  --ink:#0D2137;
+  --ink2:#4B637C;
+  --rule:#B9D0E6;
+  --rule2:#8FB2D4;
+  --blue:#1658B8;
+  --blue-deep:#0E3F88;
+  --blue-wash:#DCEBFA;
+  --ok:#166544;
+  --err:#9E2218;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:15.5px/1.6 "Plus Jakarta Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3{margin:0;font-weight:600;letter-spacing:-.02em;line-height:1.18}
+a{color:inherit;text-decoration:none}
+button,input,select{font:inherit;color:inherit}
+
+.wrap{display:grid;grid-template-columns:236px 1fr;min-height:100vh}
+
+/* Sidebar: coloană de catalog, ca într-o bibliotecă */
+.rail{
+  position:sticky;top:0;height:100vh;overflow:auto;
+  background:var(--sheet);border-right:1px solid var(--rule);
+  padding:20px 0 18px;display:flex;flex-direction:column;
+}
+.brand{padding:0 18px 18px;border-bottom:1px solid var(--rule);cursor:pointer}
+.brand strong{display:block;font-family:"Newsreader",Georgia,serif;font-size:22px;font-weight:600;line-height:1.05;color:var(--blue-deep)}
+.brand span{display:block;margin-top:4px;font:500 10.5px/1.2 "IBM Plex Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--ink2)}
+.rail-lbl{padding:16px 18px 6px;font:500 10.5px/1 "IBM Plex Mono",monospace;letter-spacing:.09em;text-transform:uppercase;color:var(--ink2)}
+.rail a{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:9px 18px;font-size:14.5px;font-weight:500;color:var(--ink2);
+  border-left:3px solid transparent;cursor:pointer;
+}
+.rail a:hover{color:var(--ink);background:rgba(22,88,184,.05)}
+.rail a.on{color:var(--blue-deep);background:var(--blue-wash);border-left-color:var(--blue);font-weight:600}
+.rail-foot{margin-top:auto;padding:14px 18px 0;border-top:1px solid var(--rule);font-size:12.5px;color:var(--ink2)}
+.rail-foot input{width:100%;padding:7px 10px;margin-top:6px;background:#fff;border:1px solid var(--rule2);border-radius:4px;font-size:13px}
+.rail-foot .srv{margin-top:10px;font:500 11px "IBM Plex Mono",monospace;color:var(--ok)}
+.rail-foot .srv::before{content:"■ ";font-size:9px}
+
+/* Main */
+.page{min-width:0;padding:28px 36px 64px;max-width:1180px}
+
+.btn{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:8px 14px;border-radius:4px;border:1px solid var(--blue);
+  background:var(--blue);color:#fff;font-size:14px;font-weight:600;cursor:pointer;
+}
+.btn:hover{background:var(--blue-deep);border-color:var(--blue-deep)}
+.btn.o{background:#fff;color:var(--blue-deep);border-color:var(--rule2)}
+.btn.o:hover{border-color:var(--blue);background:var(--blue-wash)}
+.btn.s{padding:5px 10px;font-size:13px}
+.btn:disabled{opacity:.5;cursor:default}
+
+/* Antet editorial simplu (fără banner-cutie albastru, fără ilustrații) */
+.mast{
+  display:grid;grid-template-columns:1fr auto;gap:24px;align-items:end;
+  padding-bottom:20px;border-bottom:2px solid var(--blue-deep);margin-bottom:18px;
+}
+.mast .k{font:500 11px "IBM Plex Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--blue)}
+.mast h1{font-family:"Newsreader",Georgia,serif;font-size:clamp(28px,3.6vw,40px);font-weight:600;margin-top:6px}
+.mast p{margin:8px 0 0;color:var(--ink2);max-width:60ch;font-size:15px}
+.mast-act{display:flex;gap:8px;flex-wrap:wrap}
+
+/* Bandă de cifre ca într-un registru */
+.ledger{
+  display:grid;grid-template-columns:repeat(4,1fr);
+  background:#fff;border:1px solid var(--rule);border-radius:4px;margin-bottom:26px;
+}
+.ledger>div{padding:12px 16px;border-right:1px solid var(--rule)}
+.ledger>div:last-child{border-right:0}
+.ledger b{display:block;font:600 22px/1.1 "IBM Plex Mono",monospace;color:var(--blue-deep)}
+.ledger span{display:block;margin-top:3px;font-size:12px;color:var(--ink2)}
+
+/* Index de tipuri: rânduri simple cu linie jos */
+.idx-head{display:flex;justify-content:space-between;align-items:baseline;margin:6px 0 10px}
+.idx-head h2{font-size:17px;font-weight:600}
+.idx-head span{font:500 12px "IBM Plex Mono",monospace;color:var(--ink2)}
+.idx{background:#fff;border:1px solid var(--rule);border-radius:4px;margin-bottom:24px}
+.idx-row{
+  display:grid;grid-template-columns:44px 150px 1fr auto;gap:14px;align-items:center;
+  padding:13px 16px;border-bottom:1px solid var(--rule);cursor:pointer;
+}
+.idx-row:last-child{border-bottom:0}
+.idx-row:hover{background:var(--blue-wash)}
+.idx-row .code{font:500 12px "IBM Plex Mono",monospace;color:var(--blue)}
+.idx-row strong{font-size:15px}
+.idx-row .desc{color:var(--ink2);font-size:14px}
+.idx-row .cnt{font:500 12px "IBM Plex Mono",monospace;color:var(--ink2);white-space:nowrap}
+
+.note-strip{
+  display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:center;
+  padding:14px 18px;background:var(--blue-wash);border-left:3px solid var(--blue);border-radius:0 4px 4px 0;
+}
+.note-strip p{margin:0;font-size:14px;color:var(--ink)}
+
+/* Filtre & listă probe */
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+input,select{padding:8px 11px;background:#fff;border:1px solid var(--rule2);border-radius:4px;font-size:14px}
+input:focus,select:focus{outline:2px solid var(--blue);outline-offset:0}
+.filters input{flex:1 1 220px}
+
+.list{background:#fff;border:1px solid var(--rule);border-radius:4px;margin-bottom:48px}
+.row{
+  display:grid;grid-template-columns:72px 1fr auto;gap:16px;align-items:center;
+  padding:14px 18px;border-bottom:1px solid var(--rule);cursor:pointer;
+}
+.row:last-child{border-bottom:0}
+.row:hover{background:var(--blue-wash)}
+.row .yr{font:500 14px "IBM Plex Mono",monospace;color:var(--blue-deep)}
+.row h3{font-size:16px;font-weight:600}
+.row .meta{font-size:13px;color:var(--ink2);margin-top:2px}
+.st{display:flex;gap:6px;flex-wrap:wrap}
+.st span{font:500 11.5px "IBM Plex Mono",monospace;padding:2px 7px;border:1px solid var(--rule);border-radius:3px;color:var(--ink2);background:var(--sheet)}
+.st span.ok{color:var(--ok);border-color:#93CBB2;background:#EAF6F0}
+
+.edu-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.edu-item{background:#fff;border:1px solid var(--rule);border-radius:4px;padding:16px 18px}
+.edu-item h3{font-size:16px;color:var(--blue-deep);margin-bottom:4px}
+.edu-item p{margin:0;font-size:14px;color:var(--ink2)}
+
+/* Pagina unei probe */
+.crumb{font:500 12.5px "IBM Plex Mono",monospace;color:var(--ink2);margin-bottom:12px}
+.crumb a{color:var(--blue);cursor:pointer;text-decoration:underline}
+.eh{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:flex-end;padding-bottom:14px;border-bottom:1px solid var(--rule2);margin-bottom:14px}
+.eh h1{font-family:"Newsreader",Georgia,serif;font-size:clamp(24px,3.2vw,34px)}
+.cov{display:flex;flex-wrap:wrap;gap:18px;font-size:13.5px;color:var(--ink2);margin-bottom:22px}
+.cov b.ok{color:var(--ok)}.cov b.no{color:var(--err)}
+.sec{font:500 12px "IBM Plex Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--ink2);margin:26px 0 8px}
+
+.part{background:#fff;border:1px solid var(--rule);border-radius:4px;margin-bottom:16px;overflow:hidden}
+.ph{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;padding:10px 16px;background:var(--sheet);border-bottom:1px solid var(--rule)}
+.ph b{font-size:15px}
+.body{padding:12px 20px 18px;max-width:84ch}
+.body pre{background:var(--ink);color:#EBF3FB;padding:12px 14px;border-radius:4px;overflow:auto;font:400 13px/1.55 "IBM Plex Mono",monospace}
+.pg{padding:14px 16px;background:var(--paper)}
+.pg img{width:100%;height:auto;display:block;background:#fff;border:1px solid var(--rule);margin-bottom:12px;image-rendering:-webkit-optimize-contrast;image-rendering:crisp-edges}
 .pg img:last-child{margin-bottom:0}
-.msg{padding:12px 16px;border-radius:12px;margin:12px 0;font-size:15px;background:var(--acl);border:1px solid var(--line)}.msg.e{background:#FBE3DE;border-color:#F0BDB3;color:#8A2616}
-.modal{position:fixed;inset:0;background:rgba(15,36,56,.45);display:flex;align-items:center;justify-content:center;padding:16px;z-index:30}.modal[hidden]{display:none}
-.box{background:#fff;border:1px solid var(--line);border-radius:20px;width:min(620px,100%);max-height:92vh;overflow:auto;padding:26px;box-shadow:0 24px 60px rgba(15,36,56,.22)}.box h2{font-size:24px;margin-bottom:6px}
-.drop{border:2px dashed var(--line);border-radius:14px;padding:30px;text-align:center;cursor:pointer;color:var(--mu);margin:16px 0;background:var(--bg)}.drop:hover,.drop.dz{border-color:var(--ac);background:var(--acl)}
-.g{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}.g label{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:600;color:var(--mu)}.g .f{grid-column:1/-1}
-.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-.prog{height:6px;background:var(--bg2);border-radius:9px;overflow:hidden;margin:10px 0}.prog i{display:block;height:100%;background:var(--ac);width:0;transition:.2s}
-@media(max-width:640px){.g{grid-template-columns:1fr}.body{padding:10px 16px 18px}}
-.shell{display:grid;grid-template-columns:272px 1fr;min-height:100vh}
-.sb{position:sticky;top:0;height:100vh;overflow:auto;background:#fff;border-right:1px solid var(--line);padding:24px 16px;display:flex;flex-direction:column;gap:4px}
-.sb .logo{padding:0 8px 18px;cursor:pointer;display:flex;align-items:center;gap:10px}
-.sb .logo i{width:34px;height:34px;background:var(--ac);color:#fff;display:grid;place-items:center;border-radius:10px;font:500 14px "JetBrains Mono",monospace;font-style:normal}
-.sb .logo b{font-size:20px;letter-spacing:-.03em;display:block;line-height:1.1}.sb .logo em{font-style:normal;color:var(--ac)}
-.sb small.lg{display:block;font:600 10px Inter;letter-spacing:.14em;color:var(--mu)}
-.sb>small,.ft small{font:600 11px Inter;letter-spacing:.14em;color:var(--mu);padding:14px 12px 6px;display:block}
-.sb>a{display:flex;gap:12px;align-items:center;padding:11px 14px;border-radius:12px;cursor:pointer;font-weight:600;color:var(--mu)}.sb>a i{font-style:normal;width:22px;text-align:center;font-size:17px}
-.sb>a.on,.sb>a:hover{background:var(--acl);color:var(--ac2)}
-.ft{margin-top:auto;font-size:13px;color:var(--mu)}.ft input{width:100%;padding:8px 12px;font-size:13px}.ft p{margin:12px 4px}
-.dot{display:inline-block;background:#E3F5EC;color:var(--ok);border-radius:99px;padding:6px 14px;font-weight:600;font-size:13px}.dot:before{content:"";display:inline-block;width:8px;height:8px;border-radius:9px;background:var(--ok);margin-right:8px}
-.mn{min-width:0;padding:26px 34px 56px}
-.hh{background:var(--ac2);color:#fff;border-radius:24px;padding:40px 44px;display:grid;grid-template-columns:1.35fr .85fr;gap:24px;align-items:center;min-height:300px;border:1px solid #0F3E82}
-.kick{font:600 12px "JetBrains Mono",monospace;letter-spacing:.1em;color:#CBE2FF}.hh h1{font-size:clamp(30px,4.2vw,48px);margin:12px 0}.hh p{color:#DCEBFF;font-size:17px;max-width:540px;margin:0 0 22px}
-.btn.lt{background:#fff;color:var(--ac2);border-color:#fff}.btn.lt:hover{background:#E8F2FC}.btn.gh{background:transparent;border-color:rgba(255,255,255,.5);color:#fff}.btn.gh:hover{background:rgba(255,255,255,.12)}
-.sheet-preview{background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:20px;display:grid;gap:10px}
-.sheet-preview .line{height:10px;background:#DCEBFB;border-radius:4px}.sheet-preview .line.s{width:62%}.sheet-preview .line.m{width:82%}
-.stt{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:16px 0 32px}
-.sc{display:flex;gap:16px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:var(--sh)}.sc i{width:46px;height:46px;border-radius:12px;background:var(--acl);color:var(--ac2);display:grid;place-items:center;font:600 17px "JetBrains Mono",monospace;font-style:normal}
-.sc b{font-size:28px;line-height:1;display:block;letter-spacing:-.03em}.sc span{font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--mu);font-weight:600}
-.sh small{font:600 12px Inter;letter-spacing:.14em;color:var(--ac2)}.sh h2{font-size:28px;margin:6px 0 4px}.sh p{color:var(--mu);margin:0 0 18px}.sh{margin-top:6px}
-.qa{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:26px}
-.q{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px;min-height:175px;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;transition:.15s;box-shadow:var(--sh)}.q:hover{border-color:var(--ac)}
-.q i{width:40px;height:40px;border-radius:10px;background:var(--acl);display:grid;place-items:center;font:600 16px "JetBrains Mono",monospace;font-style:normal;color:var(--ac2)}.q h3{font-size:19px}.q span{font-size:14px;color:var(--mu)}.q em{font-style:normal;float:right;color:var(--ac2);font-weight:700}
-.cta{background:#fff;border:1px solid var(--line);border-left:5px solid var(--ac);border-radius:20px;padding:26px 30px;display:flex;flex-wrap:wrap;gap:18px;justify-content:space-between;align-items:center;box-shadow:var(--sh)}.cta h3{font-size:24px;margin:4px 0}.cta p{margin:0;color:var(--mu)}.cta small{font:600 12px Inter;letter-spacing:.14em;color:var(--ac2)}
-@media(max-width:1000px){.stt,.qa{grid-template-columns:1fr 1fr}.hh{grid-template-columns:1fr}.sheet-preview{display:none}}
-@media(max-width:860px){.shell{grid-template-columns:1fr}.sb{position:static;height:auto;flex-direction:row;flex-wrap:wrap;padding:12px;align-items:center;gap:4px}.sb .logo{padding:0 8px 0 4px}.sb>small,.ft,.sb small.lg{display:none}.sb>a{padding:8px 12px;font-size:14px}.mn{padding:18px 16px 40px}.hh{padding:28px}}
-@media(max-width:520px){.stt,.qa{grid-template-columns:1fr}}
+
+.msg{padding:11px 14px;border-radius:4px;margin:10px 0;font-size:14px;background:var(--blue-wash);border:1px solid var(--rule2)}
+.msg.e{background:#FDECEB;border-color:#E5B2AE;color:var(--err)}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+
+/* Modal */
+.modal{position:fixed;inset:0;background:rgba(13,33,55,.45);display:flex;align-items:center;justify-content:center;padding:16px;z-index:30}
+.modal[hidden]{display:none}
+.box{background:#fff;border:1px solid var(--rule2);border-radius:6px;width:min(600px,100%);max-height:92vh;overflow:auto;padding:24px}
+.box h2{font-family:"Newsreader",Georgia,serif;font-size:24px;margin-bottom:4px}
+.drop{border:1.5px dashed var(--rule2);border-radius:4px;padding:26px;text-align:center;cursor:pointer;color:var(--ink2);margin:14px 0;background:var(--sheet)}
+.drop:hover,.drop.dz{border-color:var(--blue);background:var(--blue-wash);color:var(--ink)}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.g label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;font-weight:600;color:var(--ink2)}
+.g .f{grid-column:1/-1}
+.prog{height:4px;background:var(--blue-wash);margin:8px 0}
+.prog i{display:block;height:100%;background:var(--blue);width:0;transition:.2s}
+
+@media(max-width:900px){
+  .wrap{grid-template-columns:1fr}
+  .rail{position:static;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;padding:8px 12px;border-right:0;border-bottom:1px solid var(--rule)}
+  .brand{border-bottom:0;padding:4px 12px 4px 0}
+  .rail-lbl,.rail-foot{display:none}
+  .rail a{border-left:0;border-bottom:2px solid transparent;padding:8px 10px}
+  .rail a.on{border-bottom-color:var(--blue)}
+  .page{padding:20px 16px 48px}
+  .ledger{grid-template-columns:1fr 1fr}
+  .idx-row{grid-template-columns:1fr;gap:4px}
+  .edu-list{grid-template-columns:1fr}
+}
+@media(max-width:600px){
+  .mast{grid-template-columns:1fr}
+  .row{grid-template-columns:1fr;gap:6px}
+  .g{grid-template-columns:1fr}
+}
 </style>
 </head>
 <body>
-<div class="shell"><aside class="sb"><div class="logo" id="home"><i>T</i><div><b>arhiva<em>TIC</em></b><small class="lg">OLIMPIADA DE TIC</small></div></div>
-<small>MENIU</small><a data-v="home"><i>⌂</i>Prezentare generală</a><a data-v="arh"><i>▤</i>Arhivă olimpiadă</a><a data-v="edu"><i>▦</i>Teorie pe aplicații</a><a id="up"><i>+</i>Încarcă documente</a>
-<div class="ft"><small>ADMIN</small><input id="pw" type="password" placeholder="parolă admin"><p>Arhivă deschisă: oricine poate adăuga subiecte, bareme și rezolvări. Fișierele fără legătură cu TIC sunt respinse.</p><span class="dot">Conectat la Supabase</span></div></aside>
-<main class="mn"><div id="app"></div></main></div>
+<div class="wrap">
+  <aside class="rail">
+    <div class="brand" id="home">
+      <strong>arhiva TIC</strong>
+      <span>Olimpiada · IX–XII</span>
+    </div>
+    <div class="rail-lbl">Cuprins</div>
+    <a data-v="home">Prezentare</a>
+    <a data-v="arh">Probe</a>
+    <a data-v="edu">Teorie</a>
+    <a id="up">+ Încarcă PDF</a>
+    <div class="rail-foot">
+      <label for="pw">Parolă ștergere</label>
+      <input id="pw" type="password" placeholder="doar pentru retragere">
+      <div class="srv">Supabase activ</div>
+    </div>
+  </aside>
+  <main class="page"><div id="app"></div></main>
+</div>
 
 <div class="modal" id="m" hidden><div class="box">
-<h2>Încarcă un fișier</h2><p style="color:var(--mu);margin:0">PDF cu subiect, barem, rezolvare sau teorie de TIC. Poți încărca și rezolvarea unui singur exercițiu.</p>
-<div class="drop" id="dz">Trage un PDF aici sau apasă pentru a-l alege<input type="file" id="fi" accept=".pdf" hidden></div>
-<div id="st"></div><div class="prog" id="pr" hidden><i></i></div>
-<div id="fm" hidden><div class="g">
-<label class="f">Titlu<input id="ti"></label>
-<label>Tip<select id="ty"><option value="subiect">Subiect</option><option value="barem">Barem</option><option value="rezolvare">Rezolvare</option><option value="materiale">Teorie / materiale</option></select></label>
-<label>Exercițiu (gol = tot fișierul)<input id="ex" inputmode="numeric" placeholder="ex: 2"></label>
-<label>Etapa<select id="se"><option value="">–</option><option>Locală</option><option>Județeană</option><option>Națională</option><option>Interjudețeană</option></select></label>
-<label>Clasa<select id="gr"><option value="">–</option><option>IX</option><option>X</option><option>XI</option><option>XII</option></select></label>
-<label>An<input id="yr" type="number" min="2000" max="2040"></label></div>
-<div class="bar" style="justify-content:flex-end"><button class="btn o" id="cx">Anulează</button><button class="btn" id="sv">Salvează în arhivă</button></div></div>
-<div class="bar" style="justify-content:flex-end;margin-top:8px" id="cb"><button class="btn o" id="cx2">Închide</button></div>
+  <h2>Încarcă document</h2>
+  <p style="color:var(--ink2);margin:0;font-size:14px">PDF cu subiect, barem, rezolvare sau teorie de TIC. Poți trimite și un singur exercițiu.</p>
+  <div class="drop" id="dz">Alege sau trage un fișier PDF<input type="file" id="fi" accept=".pdf" hidden></div>
+  <div id="st"></div><div class="prog" id="pr" hidden><i></i></div>
+  <div id="fm" hidden>
+    <div class="g">
+      <label class="f">Titlu<input id="ti"></label>
+      <label>Tip<select id="ty"><option value="subiect">Subiect</option><option value="barem">Barem</option><option value="rezolvare">Rezolvare</option><option value="materiale">Teorie / materiale</option></select></label>
+      <label>Exercițiu (gol = tot fișierul)<input id="ex" inputmode="numeric" placeholder="ex: 2"></label>
+      <label>Etapa<select id="se"><option value="">–</option><option>Locală</option><option>Județeană</option><option>Națională</option><option>Interjudețeană</option></select></label>
+      <label>Clasa<select id="gr"><option value="">–</option><option>IX</option><option>X</option><option>XI</option><option>XII</option></select></label>
+      <label>An<input id="yr" type="number" min="2000" max="2040"></label>
+    </div>
+    <div class="bar" style="justify-content:flex-end"><button class="btn o" id="cx">Renunță</button><button class="btn" id="sv">Salvează</button></div>
+  </div>
+  <div class="bar" style="justify-content:flex-end;margin-top:8px" id="cb"><button class="btn o" id="cx2">Închide</button></div>
 </div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
@@ -121,24 +250,206 @@ function clean(html){const OK=new Set("P H3 H4 UL OL LI PRE CODE TABLE THEAD TBO
  (function w(n){[...n.childNodes].forEach(c=>{if(c.nodeType===1){if(!OK.has(c.tagName)){if(/^(SCRIPT|STYLE|IFRAME|OBJECT|EMBED)$/.test(c.tagName))c.remove();else{w(c);c.replaceWith(...c.childNodes)}}else{[...c.attributes].forEach(a=>c.removeAttribute(a.name));w(c)}}else if(c.nodeType!==3)c.remove()})})(d.body);return d.body.innerHTML}
 
 function render(){
- document.querySelectorAll(".sb>a[data-v]").forEach(a=>a.classList.toggle("on",a.dataset.v===view&&!cur));
- if(!ready)return $("#app").innerHTML=`<div class="hero"><h1>Configurează Supabase</h1><div class="msg e">Completează <b>SB_URL</b> și <b>SB_KEY</b> la începutul scriptului din index.html.</div></div>`;
+ document.querySelectorAll(".rail a[data-v]").forEach(a=>a.classList.toggle("on",a.dataset.v===view&&!cur));
+ if(!ready)return $("#app").innerHTML=`<div class="msg e">Configurează <b>SB_URL</b> și <b>SB_KEY</b>.</div>`;
  if(cur)return showExam();
  if(view==="edu")return edu();
  return view==="home"?home():archive();
 }
 
-function home(){const yrs=new Set(exams.map(e=>e.year).filter(Boolean)),grs=new Set(exams.map(e=>e.grade).filter(Boolean)),n=t=>lite.filter(p=>p.type===t).length;
- const Q=[["subiect","S","Subiecte","Enunțurile oficiale, pe ani și etape"],["barem","✓","Bareme","Criterii de evaluare și punctaje"],["rezolvare","R","Rezolvări","Soluții pe exerciții și pagini PDF"],["materiale","T","Teorie","Materiale pentru fiecare aplicație"]];
- $("#app").innerHTML=`<div class="hh"><div><span class="kick">ARHIVĂ DESCHISĂ · CLASELE IX–XII</span><h1>Subiecte, bareme și rezolvări de la Olimpiada de TIC.</h1><p>Fiecare probă păstrează paginile PDF la calitate ridicată și descărcare ZIP. Poți adăuga și rezolvarea unui singur exercițiu.</p><div class="bar"><button class="btn lt" data-go="arh">Explorează arhiva →</button><button class="btn gh" data-go="edu">Vezi teoria</button></div></div><div class="sheet-preview"><div class="line s"></div><div class="line"></div><div class="line m"></div><div class="line"></div><div class="line s"></div></div></div>
- <div class="stt"><div class="sc"><i>▤</i><div><b>${lite.length}</b><span>Documente în arhivă</span></div></div><div class="sc"><i>#</i><div><b>${exams.length}</b><span>Probe</span></div></div><div class="sc"><i>XII</i><div><b>${grs.size}</b><span>Clase acoperite</span></div></div><div class="sc"><i>20</i><div><b>${yrs.size}</b><span>Ani</span></div></div></div>
- <div class="sh"><small>DESCOPERĂ</small><h2>Acces rapid la resurse</h2><p>Alege tipul de document și vezi probele care îl conțin.</p></div>
- <div class="qa">${Q.map(x=>`<div class="q" data-t="${x[0]}"><div><i>${x[1]}</i></div><div><h3>${x[2]}<em>→</em></h3><span>${x[3]} ·${n(x[0])} fișiere</span></div></div>`).join("")}</div>
- <div class="cta"><div><small>CONTRIBUIE LA ARHIVĂ</small><h3>Ai o resursă utilă?</h3><p>Încarc-o. Site-ul îi detectează tipul, anul, clasa și etapa.</p></div><button class="btn lt" onclick="openM()">Încarcă un document +</button></div>`;
+function home(){
+ const yrs=new Set(exams.map(e=>e.year).filter(Boolean)),grs=new Set(exams.map(e=>e.grade).filter(Boolean)),n=t=>lite.filter(p=>p.type===t).length;
+ const Q=[
+  ["01","subiect","Subiecte","Enunțurile pe ani, etape și clase"],
+  ["02","barem","Bareme","Punctaje și criterii de evaluare"],
+  ["03","rezolvare","Rezolvări","Soluții complete sau pe un singur exercițiu"],
+  ["04","materiale","Teorie","Note pe aplicații de birou și baze de date"]
+ ];
+ $("#app").innerHTML=`
+  <div class="mast">
+    <div>
+      <div class="k">Registru deschis · Clasele IX–XII</div>
+      <h1>Olimpiada de TIC</h1>
+      <p>Subiecte, bareme și rezolvări păstrate ca pagini PDF la rezoluție mare și arhivă ZIP.</p>
+    </div>
+    <div class="mast-act">
+      <button class="btn" data-go="arh">Vezi probele</button>
+      <button class="btn o" onclick="openM()">Încarcă PDF</button>
+    </div>
+  </div>
+  <div class="ledger">
+    <div><b>${exams.length}</b><span>Probe</span></div>
+    <div><b>${lite.length}</b><span>Fișiere</span></div>
+    <div><b>${grs.size}</b><span>Clase</span></div>
+    <div><b>${yrs.size}</b><span>Ani</span></div>
+  </div>
+  <div class="idx-head"><h2>Secțiuni</h2><span>click pentru filtrare</span></div>
+  <div class="idx">
+    ${Q.map(([c,k,l,d])=>`<div class="idx-row" data-t="${k}"><span class="code">${c}</span><strong>${l}</strong><span class="desc">${d}</span><span class="cnt">${n(k)} fișiere</span></div>`).join("")}
+  </div>
+  <div class="note-strip">
+    <p>Poți trimite și rezolvarea unui singur exercițiu; se leagă de proba existentă.</p>
+    <a class="btn s o" data-go="edu">Teorie pe aplicații →</a>
+  </div>`;
  document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{view=b.dataset.go;render()});
- document.querySelectorAll(".q").forEach(c=>c.onclick=()=>{if(c.dataset.t==="materiale"){view="edu"}else{F.t=c.dataset.t;view="arh"}render()})}
+ document.querySelectorAll(".idx-row").forEach(r=>r.onclick=()=>{if(r.dataset.t==="materiale"){view="edu"}else{F.t=r.dataset.t;view="arh"}render()});
+}
 
 function archive(){
  const years=[...new Set(exams.map(e=>e.year).filter(Boolean))].sort().reverse();
  const r=exams.filter(e=>(!F.g||e.grade===F.g)&&(!F.s||e.stage===F.s)&&(!F.y||e.year===F.y)&&(!F.t||lite.some(p=>p.exam_id===e.id&&p.type===F.t))&&(!F.q||norm(eTitle(e)+e.year).includes(norm(F.q))));
- $("#app").innerHTML=`<div class="sh"><small>ARHIVĂ</small><h2>Probe din olimpiadă</h2><p>${r.length} ${r.length===1?"probă":"probe"} găsite. Filtrează după clasă, etapă, an sau tip.</p></div> <div class="filters"><input id="q" type="search" placeholder="Caută o probă" value="${esc(F.q)}"><select id="fg"><option value="">Toate clasele</option>${["IX","X","XI","XII"].map(x=>`<option ${F.g===x?"selected":""}>${x}</option>`).join("")}</select><select id="fs"><option value="">Toate etapele</option>${["Locală","Județeană","Națională","Interjudețeană"].map(x=>`<option ${F.s===x?"selected":""}>${x}</option>`).join("")}</select><select id="fy"><option value="">Toți anii</option>${years.map(x=>`<option ${F.y===x?"selected":""}>
+ $("#app").innerHTML=`
+  <div class="mast">
+    <div>
+      <div class="k">Arhivă</div>
+      <h1>Probe</h1>
+      <p>${r.length} ${r.length===1?"înregistrare":"înregistrări"}.</p>
+    </div>
+    <div class="mast-act"><button class="btn s" onclick="openM()">+ Încarcă PDF</button></div>
+  </div>
+  <div class="filters">
+    <input id="q" type="search" placeholder="Caută etapă, clasă, an" value="${esc(F.q)}">
+    <select id="fg"><option value="">Clasa</option>${["IX","X","XI","XII"].map(x=>`<option ${F.g===x?"selected":""}>${x}</option>`).join("")}</select>
+    <select id="fs"><option value="">Etapa</option>${["Locală","Județeană","Națională","Interjudețeană"].map(x=>`<option ${F.s===x?"selected":""}>${x}</option>`).join("")}</select>
+    <select id="fy"><option value="">Anul</option>${years.map(x=>`<option ${F.y===x?"selected":""}>${x}</option>`).join("")}</select>
+    <select id="ft"><option value="">Tipul</option>${["subiect","barem","rezolvare"].map(x=>`<option value="${x}" ${F.t===x?"selected":""}>${T[x]}</option>`).join("")}</select>
+  </div>
+  <div class="list">
+    ${r.length?r.map(e=>{
+      const ps=lite.filter(p=>p.exam_id===e.id),has=t=>ps.some(p=>p.type===t),sol=[...new Set(ps.filter(p=>p.type==="rezolvare"&&p.ex).map(p=>p.ex))];
+      return `<div class="row" data-id="${esc(e.id)}">
+        <div class="yr">${esc(e.year||"–")}</div>
+        <div><h3>${esc(eTitle(e))}</h3><div class="meta">${ps.length} documente</div></div>
+        <div class="st">
+          <span class="${has("subiect")?"ok":""}">Subiect</span>
+          <span class="${has("barem")?"ok":""}">Barem</span>
+          <span class="${has("rezolvare")?"ok":""}">${sol.length&&!ps.some(p=>p.type==="rezolvare"&&!p.ex)?"Rez. ex. "+sol.join(", "):"Rezolvare"}</span>
+        </div>
+      </div>`;
+    }).join(""):`<div class="row"><div></div><div><h3>Nimic găsit</h3><div class="meta">Ajustează filtrele sau încarcă un PDF.</div></div><div></div></div>`}
+  </div>`;
+ $("#q").oninput=e=>{F.q=e.target.value;const p=e.target.selectionStart;render();const q=$("#q");q.focus();q.setSelectionRange(p,p)};
+ ["g","s","y","t"].forEach(k=>$("#f"+k).onchange=e=>{F[k]=e.target.value;render()});
+ document.querySelectorAll(".row[data-id]").forEach(c=>c.onclick=()=>open(c.dataset.id));
+}
+
+function edu(){
+ const apps=[
+  ["Word","Stiluri, secțiuni, cuprins automat, Mail Merge, tabele."],
+  ["Excel","Formule condiționale, XLOOKUP, PivotTable, grafice."],
+  ["PowerPoint","Slide Master, layout-uri, secțiuni, export."],
+  ["Access","Tabele relaționale, chei, interogări, rapoarte."]
+ ];
+ $("#app").innerHTML=`
+  <div class="mast"><div><div class="k">Teorie</div><h1>Aplicații</h1><p>Repere pentru probele practice.</p></div></div>
+  <div class="edu-list">${apps.map(([a,d])=>`<div class="edu-item"><h3>${a}</h3><p>${d}</p></div>`).join("")}</div>`;
+}
+
+async function open(id){cur=exams.find(e=>e.id===id);curParts=[];scrollTo(0,0);render();try{curParts=await rest(`parts?exam_id=eq.${encodeURIComponent(id)}&select=*&order=created_at`)}catch(e){}render()}
+
+function showExam(){
+ const e=cur,P=[...curParts].sort((a,b)=>ORD.indexOf(a.type)-ORD.indexOf(b.type)||(+a.ex||0)-(+b.ex||0));
+ const sol=[...new Set(P.filter(p=>p.type==="rezolvare"&&p.ex).map(p=>+p.ex))].sort((a,b)=>a-b),full=P.some(p=>p.type==="rezolvare"&&!p.ex),has=t=>P.some(p=>p.type===t);
+ $("#app").innerHTML=`
+  <div class="crumb"><a id="bk">Probe</a> / ${esc(e.year||"")} / ${esc(eTitle(e))}</div>
+  <div class="eh">
+    <h1>${esc(eTitle(e))}, ${esc(e.year||"")}</h1>
+    <div class="bar">
+      <button class="btn" id="zip">Descarcă ZIP</button>
+      <button class="btn o" id="add">Adaugă completare</button>
+      <button class="btn o s" id="dx" ${$("#pw").value?"":"hidden"}>Șterge proba</button>
+    </div>
+  </div>
+  <div class="cov">
+    <span>Subiect: <b class="${has("subiect")?"ok":"no"}">${has("subiect")?"da":"lipsă"}</b></span>
+    <span>Barem: <b class="${has("barem")?"ok":"no"}">${has("barem")?"da":"lipsă"}</b></span>
+    <span>Rezolvări: <b class="${full||sol.length?"ok":"no"}">${full?"complete":sol.length?"ex. "+sol.join(", "):"lipsă"}</b></span>
+  </div>
+  <div id="msg"></div>
+  ${P.length?ORD.map(t=>{const L=P.filter(p=>p.type===t);return L.length?`<div class="sec">${T[t]==="Teorie"?"Teorie asociată":T[t]}</div>`+L.map(partHtml).join(""):""}).join(""):'<div class="msg">Niciun fișier încă.</div>'}`;
+ $("#bk").onclick=()=>{cur=null;render()};$("#add").onclick=()=>openM(e);$("#zip").onclick=()=>zip(e,P);$("#dx").onclick=()=>adm("admin_delete_exam",{p_id:e.id},()=>{cur=null;boot()});
+ P.forEach(p=>{const d=document.getElementById("d"+p.id);if(d)d.onclick=()=>window.open(p.orig_url,"_blank");const r=document.getElementById("r"+p.id);if(r)r.onclick=()=>adm("admin_delete_part",{p_id:p.id},()=>open(e.id).then(boot0))});
+}
+
+function partHtml(p){
+ const imgs=p.page_urls||[];
+ return `<div class="part">
+  <div class="ph"><b>${p.ex?"Ex. "+esc(p.ex)+" · ":""}${esc(p.title||T[p.type])}</b>
+    <span class="bar">${p.orig_url?`<button class="btn s" id="d${p.id}">PDF original</button>`:""}<button class="btn o s" id="r${p.id}" ${$("#pw").value?"":"hidden"}>Șterge</button></span>
+  </div>
+  ${imgs.length?`<div class="pg">${imgs.map((u,i)=>`<img loading="lazy" alt="Pagina ${i+1}" src="${esc(u)}">`).join("")}</div>`:`<div class="body">${clean(p.html||"<p>Fără pagini randate.</p>")}</div>`}
+ </div>`;
+}
+
+const boot0=()=>loadAll().then(()=>{});
+async function adm(fn,args,done){const pw=$("#pw").value;if(!pw)return;try{await rest("rpc/"+fn,{method:"POST",body:JSON.stringify({...args,pw})});done&&done()}catch(e){$("#msg").innerHTML=`<div class="msg e">${esc(/parol/i.test(e.message)?"Parolă greșită.":e.message)}</div>`}}
+$("#pw").oninput=()=>render();
+
+async function zip(e,P){const b=$("#zip");b.disabled=true;b.textContent="Pregătesc…";
+ try{const z=new JSZip();
+  for(const p of P){
+   if(p.orig_url){try{z.file("originale/"+(p.orig_name||p.id+".pdf"),await (await fetch(p.orig_url)).blob())}catch(x){}}
+   for(let i=0;i<(p.page_urls||[]).length;i++){try{z.file(`pagini/${p.id}-p${i+1}.png`,await (await fetch(p.page_urls[i])).blob())}catch(x){}}
+  }
+  const a=document.createElement("a");a.href=URL.createObjectURL(await z.generateAsync({type:"blob"}));a.download=exId(e.stage,e.grade,e.year)+".zip";a.click()}
+ catch(x){$("#msg").innerHTML='<div class="msg e">Eroare la ZIP.</div>'}
+ b.disabled=false;b.textContent="Descarcă ZIP"}
+
+const KW=["informatic","algoritm","program","pascal","c++","python","word","excel","powerpoint","access","baza de date","baze de date","sql","html","css","javascript","retea","internet","olimpiad","calculator","foaie de calcul","prezentare","formul","tabel","macheta","slide","stil","fisier","variabil","interogar","document","grafic","cerint","punctaj","barem","subiect"];
+function analyze(text,name){const t=norm(name+" "+text.slice(0,10000)),hits=KW.filter(k=>t.includes(k)).length,c=r=>(t.match(r)||[]).length;
+ const sc={barem:c(/barem|punctaj/g),rezolvare:c(/rezolvar|solutie|solutii/g),subiect:c(/subiect|cerinta|se cere|timp de lucru/g),materiale:c(/curs|tutorial|lectie|teorie/g)};
+ let type="materiale",b=0;for(const k in sc)if(sc[k]>b){b=sc[k];type=k}
+ let stage="";for(const [r,v] of [[/interjudet/,"Interjudețeană"],[/judetean/,"Județeană"],[/nationala/,"Națională"],[/locala/,"Locală"]])if(r.test(t)){stage=v;break}
+ const g=t.match(/clas(?:a|ele)?\s*(?:a\s*)?(xii|xi|ix|x)\b/),R={ix:"IX",x:"X",xi:"XI",xii:"XII"},ys=t.match(/\b20[12]\d\b/g)||[];
+ const exs=[...new Set([...t.matchAll(/(?:exercitiul|problema)\s*(\d{1,2})/g)].map(m=>m[1]))];
+ return{ok:hits>=2||/\.pdf$/i.test(name),hits,type,stage,grade:g?R[g[1]]:"",year:ys[0]||"",ex:exs.length===1?exs[0]:""}}
+
+async function readPdf(f,cb){pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+ const pdf=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise,N=Math.min(pdf.numPages,30),pages=[];let text="";
+ for(let i=1;i<=N;i++){cb(i,N);const p=await pdf.getPage(i),tc=await p.getTextContent();text+=tc.items.map(x=>x.str+(x.hasEOL?"\n":" ")).join("")+"\n\n";
+  const vp=p.getViewport({scale:3}),c=document.createElement("canvas");c.width=Math.round(vp.width);c.height=Math.round(vp.height);
+  const x=c.getContext("2d");x.imageSmoothingEnabled=true;x.imageSmoothingQuality="high";x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);
+  await p.render({canvasContext:x,viewport:vp,intent:"print"}).promise;
+  pages.push(await new Promise(r=>c.toBlob(r,"image/png")));c.width=c.height=0}
+ return{pages,text}}
+
+const M=$("#m");
+window.openM=function(e){if(!ready){alert("Configurează mai întâi Supabase.");return}ctx=e||null;$("#fi").value="";$("#st").innerHTML="";$("#fm").hidden=true;$("#pr").hidden=true;$("#cb").hidden=false;pend=null;M.hidden=false};
+$("#up").onclick=()=>openM(cur);$("#cx").onclick=$("#cx2").onclick=()=>M.hidden=true;M.onclick=e=>{if(e.target===M)M.hidden=true};
+$("#dz").onclick=()=>$("#fi").click();
+["dragover","dragenter"].forEach(n=>$("#dz").addEventListener(n,e=>{e.preventDefault();$("#dz").classList.add("dz")}));["dragleave","drop"].forEach(n=>$("#dz").addEventListener(n,e=>{e.preventDefault();$("#dz").classList.remove("dz")}));
+$("#dz").addEventListener("drop",e=>{if(e.dataTransfer.files[0])pick(e.dataTransfer.files[0])});$("#fi").onchange=e=>e.target.files[0]&&pick(e.target.files[0]);
+const prog=v=>{$("#pr").hidden=false;$("#pr i").style.width=Math.max(0,Math.min(100,v))+"%"};
+
+async function pick(file){
+ $("#st").innerHTML='<div class="msg">Randare PDF…</div>';prog(10);
+ const {pages,text}=await readPdf(file,(i,n)=>prog(10+Math.round(i/n*70)));
+ const a=analyze(text,file.name);prog(100);
+ if(!a.ok){$("#st").innerHTML='<div class="msg e">Fișierul nu pare să fie de TIC.</div>';return}
+ pend={file,pages,a};
+ $("#st").innerHTML=`<div class="msg">Detectat: <b>${T[a.type]}</b>${a.stage?" · "+a.stage:""}${a.grade?" · clasa "+a.grade:""}${a.year?" · "+a.year:""} (${pages.length} pagini).</div>`;
+ $("#ti").value=ctx?eTitle(ctx):file.name.replace(/\.pdf$/i,"");
+ $("#ty").value=a.type;$("#ex").value=a.ex||"";$("#se").value=ctx?.stage||a.stage||"";$("#gr").value=ctx?.grade||a.grade||"";$("#yr").value=ctx?.year||a.year||new Date().getFullYear();
+ $("#fm").hidden=false;$("#cb").hidden=true}
+
+$("#sv").onclick=async()=>{
+ if(!pend)return;const b=$("#sv");b.disabled=true;b.textContent="Salvez…";
+ try{
+  const stage=$("#se").value||null,grade=$("#gr").value||null,year=Number($("#yr").value)||null,type=$("#ty").value,ex=$("#ex").value.trim()||null,title=$("#ti").value.trim()||T[type];
+  const exam_id=ctx?.id||exId(stage||"gen",grade||"gen",year||"0");
+  if(!ctx&&!exams.some(x=>x.id===exam_id)){await rest("exams",{method:"POST",headers:{Prefer:"resolution=merge-duplicates"},body:JSON.stringify({id:exam_id,stage,grade,year})})}
+  const stamp=Date.now(),orig_url=await putFile(`${exam_id}/${stamp}.pdf`,pend.file),page_urls=[];
+  for(let i=0;i<pend.pages.length;i++){page_urls.push(await putFile(`${exam_id}/${stamp}-p${i+1}.png`,pend.pages[i]))}
+  await rest("parts",{method:"POST",body:JSON.stringify({exam_id,type,ex,title,html:"",orig_url,orig_name:pend.file.name,page_urls})});
+  await loadAll();M.hidden=true;cur=exams.find(x=>x.id===exam_id)||null;
+  if(cur)await open(cur.id);else render();
+ }catch(e){$("#st").innerHTML=`<div class="msg e">${esc(e.message)}</div>`}
+ b.disabled=false;b.textContent="Salvează"};
+
+document.querySelectorAll(".rail a[data-v]").forEach(a=>a.onclick=()=>{cur=null;view=a.dataset.v;render()});
+$("#home").onclick=()=>{cur=null;view="home";render()};
+async function boot(){try{await loadAll()}catch(e){}render()}
+boot();
+</script>
+</body>
+</html>
